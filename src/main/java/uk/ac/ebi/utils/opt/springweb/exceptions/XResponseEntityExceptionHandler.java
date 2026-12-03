@@ -169,7 +169,14 @@ public class XResponseEntityExceptionHandler extends ResponseEntityExceptionHand
 	/**
 	 * Used within {@link #handleMappedException(Exception, WebRequest)}.
 	 * It tries to find one class in exception2StatusCode that is the same class of ex or a parent of it.
-	 * 
+	 *
+	 * <b>WARNING</b>: only the top-level class of ex is considered, its causes aren't inspected.
+	 * This means that a mapped exception that is wrapped by another one doesn't get its mapped status.
+	 * For instance, a {@link SecurityException} (mapped to {@link HttpStatus#UNAUTHORIZED}) thrown
+	 * inside a {@link java.util.concurrent.Future} usually reaches this handler as the cause of an
+	 * {@code ExecutionException} wrapper (or its unchecked equivalent), so the client gets a 500
+	 * error. If you want a mapped status, throw mapped exceptions outside of such wrapping code.
+	 *
 	 * @return the corresponding status if it finds something, null otherwise. 
 	 * 
 	 */

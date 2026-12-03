@@ -38,7 +38,6 @@
   <scm>
   	<developerConnection>scm:git:https://github.com/marco-brandizi/jutils.git</developerConnection>
     <tag>HEAD</tag>
-    
   </scm>   
   
 	<dependencies>
