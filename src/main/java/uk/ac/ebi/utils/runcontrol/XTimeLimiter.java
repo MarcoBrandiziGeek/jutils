@@ -10,10 +10,11 @@ import java.util.concurrent.TimeoutException;
 
 import com.google.common.util.concurrent.SimpleTimeLimiter;
 import com.google.common.util.concurrent.TimeLimiter;
+import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.google.common.util.concurrent.UncheckedTimeoutException;
 
 import uk.ac.ebi.utils.exceptions.ExceptionUtils;
-import uk.ac.ebi.utils.exceptions.UncheckedInterruptedException;
+import org.apache.commons.lang3.exception.UncheckedInterruptedException;
 import uk.ac.ebi.utils.threading.ThreadUtils;
 
 /**
@@ -79,7 +80,7 @@ public class XTimeLimiter implements TimeLimiter
 			);
 		}
 		catch ( ExecutionException ex ) {
-			throw ExceptionUtils.buildEx ( UncheckedInterruptedException.class, ex, 
+			throw ExceptionUtils.buildEx ( UncheckedExecutionException.class, ex, 
 				"Error during timed execution: $cause", ex	
 			);
 		}
@@ -120,7 +121,7 @@ public class XTimeLimiter implements TimeLimiter
 			);
 		}
 		catch ( ExecutionException ex ) {
-			throw ExceptionUtils.buildEx ( UncheckedInterruptedException.class, ex, 
+			throw ExceptionUtils.buildEx ( UncheckedExecutionException.class, ex, 
 				"Error during timed execution: $cause", ex	
 			);
 			} 		
@@ -138,7 +139,7 @@ public class XTimeLimiter implements TimeLimiter
 			);
 		}
 		catch ( ExecutionException ex ) {
-			throw ExceptionUtils.buildEx ( UncheckedInterruptedException.class, ex, 
+			throw ExceptionUtils.buildEx ( UncheckedExecutionException.class, ex, 
 				"Error during timed execution: $cause", ex	
 			);
 		} 		
