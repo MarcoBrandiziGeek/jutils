@@ -13,6 +13,7 @@ uk.ac.ebi.utils.opt.net.exceptions
 uk.ac.ebi.utils.opt.orm.test
 uk.ac.ebi.utils.opt.runcontrol
 uk.ac.ebi.utils.opt.springweb.exceptions
+uk.ac.ebi.utils.opt.test.junit
 uk.ac.ebi.utils.opt.xml
 uk.ac.ebi.utils.orm
 uk.ac.ebi.utils.reflection
@@ -22,7 +23,6 @@ uk.ac.ebi.utils.sql
 uk.ac.ebi.utils.statistics
 uk.ac.ebi.utils.streams
 uk.ac.ebi.utils.string
-uk.ac.ebi.utils.test.junit
 uk.ac.ebi.utils.threading
 uk.ac.ebi.utils.threading.batchproc
 uk.ac.ebi.utils.threading.batchproc.collectors
