@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 set -e
 
-
-function stage_build_local
+function stage_deploy_local
 {
-	stage_build
-	
-	# Javadocs only for the main trunk
-	#
-	[[ "$CI_GIT_BRANCH" == 'master' ]] || return 0
+	stage_deploy
+
+	# False typically means we aren't in the main branch and we shouldn't do anything
+	if ! is_deploy_mode; then
+	  printf "\tSkipping Javadoc creation and deployment.\n"
+		return 0
+	fi
 
 	bash ./ci-build-v2/java-maven/mk-javadocs.sh
 	
