@@ -88,8 +88,9 @@ public class JacksonJsUtils
 		Function<T, JsonNode> valueMapper,
 		BinaryOperator<JsonNode> valuesMerger
 	)
-	{		
-		TriConsumer<ObjectNode, String, JsonNode> jsValMerge = (js, k, jsCurVal) ->
+	{	
+		// Adds/merges the JSON object value for a field
+		TriConsumer<ObjectNode, String, JsonNode> jsValMerger = (js, k, jsCurVal) ->
 		{
 			JsonNode jsOldVal = js.get ( k );
 			JsonNode jsNewVal = jsOldVal == null
@@ -100,28 +101,30 @@ public class JacksonJsUtils
 				js.set ( k, jsNewVal );
 		};
 		
+		// Uses jsValMerger to accumulate the JSON object values for a field
 		BiConsumer<ObjectNode, T> jsAccumulator = (js, e) ->
 		{
 			String k = keyMapper.apply ( e );
-			jsValMerge.accept ( js, k, valueMapper.apply ( e ) );
+			jsValMerger.accept ( js, k, valueMapper.apply ( e ) );
 		};
 		
+		// Merges two JSON objects, using jsValMerger against all the js2 properties
 		BinaryOperator<ObjectNode> jsMerger = (js1, js2) ->
 		{
 			for ( String pname: js2.propertyNames () )
-				jsValMerge.accept ( js1, pname, js2.get ( pname ) );
+				jsValMerger.accept ( js1, pname, js2.get ( pname ) );
 			return js1;
 		};
 		
+		// Great, now we have everything
 		return Collector.of ( 
 			objectMapper::createObjectNode, jsAccumulator, jsMerger, UNORDERED 
 		);
-	}
+	} // toObjectNode()
 
 	/**
 	 * Uses a value merger that throws {@link IllegalArgumentException} when 
 	 * the same key yields different values.
-	 * 
 	 */
 	public static <T> Collector<T, ObjectNode, ObjectNode> toObjectNode (
 		ObjectMapper objectMapper,

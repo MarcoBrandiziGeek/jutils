@@ -161,23 +161,23 @@ public class JacksonJsUtilsTest
 		ObjectMapper omapper = new ObjectMapper ();
 		var refjs = omapper.createObjectNode ();
 
-		// TODO: Map.of() itself throws IllegalArgumentException on duplicated keys, so this test 
-		// isn't actually reaching toObjectNode(). This was so with JUnit 4 too, needs fixing.
+		var testVals = List.of ( 
+			Pair.of ( "Hello", 0d ),
+			Pair.of ( "Hello", 0.5 )
+		);
+
 		assertThatIllegalArgumentException ()
 			.as ( "Exception for clashing keys" )
-			.isThrownBy ( () -> {
-				Map<String, Double> testVals = Map.of ( 
-					"Hello", 0d, "Hello", 0.5 
-				);
-		
-				testVals.entrySet ()
+			.isThrownBy ( () ->
+				testVals
 				.stream ()
 				.collect ( JacksonJsUtils.toObjectNode ( 
 					omapper,
-					Map.Entry::getKey, 
-					e -> refjs.numberNode ( e.getValue () )
-				));
-			});
+					Pair::getKey, 
+					e -> refjs.numberNode ( e.getValue() )
+				))
+			)
+			.withMessageContaining ( "multiple values not supported" );
 	}
 	
 	/**
