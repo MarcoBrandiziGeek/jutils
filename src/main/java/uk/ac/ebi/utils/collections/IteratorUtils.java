@@ -4,12 +4,11 @@ import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.function.Supplier;
 
-/**
- *
- * @author Marco Brandizi
- * <dl><dt>Date:</dt><dd>7 Oct 2024</dd></dl>
- *
- */
+/// Various utilities dealing with iterators
+///
+/// **Date**: 7 Oct 2024
+/// @author Marco Brandizi
+/// 
 public class IteratorUtils
 {
 	private IteratorUtils ()

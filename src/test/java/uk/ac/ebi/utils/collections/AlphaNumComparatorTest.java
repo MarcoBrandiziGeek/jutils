@@ -7,7 +7,7 @@ import java.util.Arrays;
 
 import org.junit.Test;
 
-
+/// Tests for [AlphaNumComparator].
 public class AlphaNumComparatorTest
 {
 	@Test
