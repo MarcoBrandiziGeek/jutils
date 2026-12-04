@@ -4,7 +4,7 @@
 
   <groupId>uk.ac.ebi</groupId>
   <artifactId>jutils</artifactId>
-  <version>16.2.1-SNAPSHOT</version>
+  <version>17.0-SNAPSHOT</version>
   
   
   <name>JUtils - Miscellanea of Java Utils</name>
@@ -31,7 +31,7 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <slf4j.version>2.0.20</slf4j.version>
+    <log4j.version>2.25.4</log4j.version>
    	<spring.version>7.1.0</spring.version>
   </properties>
 
@@ -43,32 +43,11 @@
 	<dependencies>
 	
 		<dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>slf4j-api</artifactId>
-			<version>${slf4j.version}</version>
-		</dependency>
-		
-		<!-- The policy is to use these bridges where needed, due to transitive deps -->			
-		<dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>jcl-over-slf4j</artifactId>
-			<version>${slf4j.version}</version>
-		</dependency>
-		
-		<!-- An SLF4J extension, which allows for log levels (http://projects.lidalia.org.uk/lidalia-slf4j-ext/) -->
-		<dependency>
-		  <groupId>uk.org.lidalia</groupId>
-		  <artifactId>lidalia-slf4j-ext</artifactId>
-		  <version>1.0.0</version>
-		  <exclusions>
-		  	<exclusion>
-		  		<groupId>com.google.guava</groupId>
-		  		<artifactId>guava</artifactId>
-		  	</exclusion>
-		  </exclusions>
+		  <groupId>org.apache.logging.log4j</groupId>
+		  <artifactId>log4j-api</artifactId>
+		  <version>${log4j.version}</version>
 		</dependency>
 
-		<!-- Lidalia uses this, but an older version.  -->
 		<dependency>
 		  <groupId>com.google.guava</groupId>
 		  <artifactId>guava</artifactId>
@@ -103,11 +82,35 @@
 		
 		<!-- TEST -->
 
+		<!-- The log4j concrete implementation, used for tests only, clients choose their own -->
 		<dependency>
-			<groupId>ch.qos.logback</groupId>
-			<artifactId>logback-classic</artifactId>
-			<version>1.5.32</version>
-			<scope>test</scope>
+		  <groupId>org.apache.logging.log4j</groupId>
+		  <artifactId>log4j-core</artifactId>
+		  <version>${log4j.version}</version>
+		  <scope>test</scope>
+		</dependency>
+
+		<!-- 
+		  Needed by log4j-core for the YAML configuration (log4j2-test.yaml). 
+		  You need the old Jackson 2 for YAML-config log4j 2.x, the migration to Jackson 3
+		  has happened in log4j 3.x only.
+		-->
+		<dependency>
+		  <groupId>com.fasterxml.jackson.dataformat</groupId>
+		  <artifactId>jackson-dataformat-yaml</artifactId>
+		  <version>2.21.2</version>
+		  <scope>test</scope>
+		</dependency>
+
+		<!--
+		  jutils doesn't use SLF4J directly, but noexception does, so this routes its logging to log4j
+		  in tests. commons-logging (from Spring) doesn't need any bridge, since from 1.3 it detects log4j-api.
+		-->
+		<dependency>
+		  <groupId>org.apache.logging.log4j</groupId>
+		  <artifactId>log4j-slf4j2-impl</artifactId>
+		  <version>${log4j.version}</version>
+		  <scope>test</scope>
 		</dependency>
 		
 		<!-- Helpers to do things like capturing System.out -->

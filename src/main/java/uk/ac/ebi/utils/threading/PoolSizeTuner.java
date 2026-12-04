@@ -7,8 +7,8 @@ import static java.lang.Math.round;
 import java.util.Timer;
 import java.util.TimerTask;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 
 /**
@@ -61,7 +61,7 @@ public abstract class PoolSizeTuner
 	 */
 	private Timer poolSizeTunerTimer = null;
 	
-	protected Logger log = LoggerFactory.getLogger ( this.getClass () );
+	protected Logger log = LogManager.getLogger ( this.getClass () );
 
 	
 	/**

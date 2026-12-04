@@ -8,8 +8,8 @@ import java.util.function.Consumer;
 
 import org.apache.commons.lang3.mutable.Mutable;
 import org.apache.commons.lang3.mutable.MutableBoolean;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 import uk.ac.ebi.utils.exceptions.UnexpectedEventException;
 import uk.ac.ebi.utils.threading.HackedBlockingQueue;
@@ -95,7 +95,7 @@ public abstract class BatchProcessor<B, BC extends BatchCollector<B>, BJ extends
 	/** @see {@link #wrapBatchJob(Runnable)} */
 	protected long jobLogPeriod = 1000;
 	
-	protected Logger log = LoggerFactory.getLogger ( this.getClass () );
+	protected Logger log = LogManager.getLogger ( this.getClass () );
 	
 	{
 		ThreadUtils.setNamingThreadFactory ( this.getClass (), executor );

@@ -3,8 +3,8 @@ package uk.ac.ebi.utils.runcontrol;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 import uk.ac.ebi.utils.time.XStopWatch;
 
@@ -26,7 +26,7 @@ public class StatsExecutor implements Executor
 
 	private XStopWatch timer = new XStopWatch ();
 	
-	private Logger log = LoggerFactory.getLogger ( this.getClass () );
+	private Logger log = LogManager.getLogger ( this.getClass () );
 
 	
 	public StatsExecutor ( String serviceName, long samplingTime )

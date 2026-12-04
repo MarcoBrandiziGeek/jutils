@@ -3,8 +3,8 @@ package uk.ac.ebi.utils.threading;
 import java.util.Comparator;
 import java.util.concurrent.PriorityBlockingQueue;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 
 /**
@@ -21,7 +21,7 @@ public abstract class BatchServiceTask implements Runnable, Comparable<Runnable>
 	protected int exitCode = 0;
 	private int priority = 0;
 
-	protected Logger log = LoggerFactory.getLogger ( this.getClass () );
+	protected Logger log = LogManager.getLogger ( this.getClass () );
 		
 	/**
 	 * Provides a task comparison based on {@link BatchServiceTask#getPriority()} (higher priorities comes first). This 

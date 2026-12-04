@@ -6,9 +6,9 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.BiConsumer;
 
 import uk.ac.ebi.utils.threading.fakelocks.FakeReadWriteLock;
-import uk.org.lidalia.slf4jext.Level;
-import uk.org.lidalia.slf4jext.Logger;
-import uk.org.lidalia.slf4jext.LoggerFactory;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * Reports (using a logger) the progress of some process, represented by a long number.
@@ -20,7 +20,7 @@ import uk.org.lidalia.slf4jext.LoggerFactory;
  */
 public class ProgressLogger
 {
-	private Logger log = LoggerFactory.getLogger ( this.getClass () );
+	private Logger log = LogManager.getLogger ( this.getClass () );
 	
 	private long progress = 0;
 	private long progressResolution = 1000;

@@ -4,8 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 /**
  *
@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
  */
 public class ResponseStatusException2Test
 {
-	private Logger log = LoggerFactory.getLogger ( this.getClass () );
+	private Logger log = LogManager.getLogger ( this.getClass () );
 
 	@Test
 	public void testFull ()

@@ -9,8 +9,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.MutablePropertySources;
@@ -74,7 +74,7 @@ public class YAMLLoader
 	 */	
 	public static final String MY_DIR_PROP = "mydir";
 	
-	private static Logger slog = LoggerFactory.getLogger ( YAMLLoader.class );
+	private static Logger slog = LogManager.getLogger ();
 
 	
 	/**

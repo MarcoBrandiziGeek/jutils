@@ -13,8 +13,8 @@ import java.util.Map;
 import java.util.Set;
 
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 import org.springframework.core.env.StandardEnvironment;
 
 import tools.jackson.databind.DeserializationFeature;
@@ -31,7 +31,7 @@ import uk.ac.ebi.utils.opt.config.YAMLLoader;
  */
 public class YAMLLoaderTest
 {
-	private Logger log = LoggerFactory.getLogger ( this.getClass () );
+	private Logger log = LogManager.getLogger ( this.getClass () );
 
 	private static final String TEST_DATA_DIR = "target/test-classes/yaml-utils/";
 	

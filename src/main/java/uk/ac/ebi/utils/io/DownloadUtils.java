@@ -50,8 +50,8 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLConnection;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * A class to make download of files easier.
@@ -59,7 +59,7 @@ import org.slf4j.LoggerFactory;
  */
 public class DownloadUtils {
 
-    private static Logger log = LoggerFactory.getLogger ( DownloadUtils.class );
+    private static Logger log = LogManager.getLogger ();
 
     public static final String TMP_LOCATION = System.getProperty("java.io.tmpdir");
 

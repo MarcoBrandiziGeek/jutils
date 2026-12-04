@@ -10,8 +10,8 @@ import java.io.StringReader;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.input.ReaderInputStream;
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * @author brandizi
@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
  */
 public class XmlFilterUtilsTest
 {
-	Logger log = LoggerFactory.getLogger ( this.getClass () );
+	Logger log = LogManager.getLogger ( this.getClass () );
 	
 	@Test
 	public void testCdataWrapper () throws IOException

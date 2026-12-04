@@ -1,6 +1,6 @@
 package uk.ac.ebi.utils.exceptions;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * An helper to log exceptions with double level log events, error and debug.
@@ -27,7 +27,7 @@ public class ExceptionLogger
 	private static final ExceptionLogger DEFAULT_EX_LOG = new ExceptionLogger ();
 	
 	private ExceptionLogger () {
-		this.log = LoggerFactory.getLogger ( this.getClass () ); 
+		this.log = LogManager.getLogger ( this.getClass () ); 
 	}
 	
 	private ExceptionLogger ( Logger logger )
@@ -37,17 +37,17 @@ public class ExceptionLogger
 	
 	private ExceptionLogger ( String name )
 	{
-		this ( LoggerFactory.getLogger( name ) );		
+		this ( LogManager.getLogger( name ) );		
 	}
 	
 	private ExceptionLogger ( Class<?> cls )
 	{
-		this ( LoggerFactory.getLogger( cls ) );
+		this ( LogManager.getLogger( cls ) );
 	}
 	
 	/**
 	 * If null, uses a default that is based on {@link ExceptionLogger#getClass()}.
-	 * @see LoggerFactory
+	 * @see LogManager
 	 */
 	public static ExceptionLogger getLogger ( Logger logger ) 
 	{
@@ -143,7 +143,7 @@ public class ExceptionLogger
 	/**
 	 * Defaults to reporting your message (instantiated with your params), plus sensible tails like
 	 * ". Error: {}" for the error level entry and ". Details:" for the debug entry. As explained, 
-	 * we don't need a placeholder for the exception stacktrace. since SLF4J reports it anyway. 
+	 * we don't need a placeholder for the exception stacktrace. since Log4j reports it anyway. 
 	 * 
 	 * @see #logEx(String, String, String, Throwable, Object...)
 	 * 

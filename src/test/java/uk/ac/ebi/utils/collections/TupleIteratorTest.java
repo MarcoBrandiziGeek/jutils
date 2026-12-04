@@ -12,8 +12,8 @@ import java.util.stream.StreamSupport;
 
 import org.junit.Assert;
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * TODO: comment me!
@@ -24,7 +24,7 @@ import org.slf4j.LoggerFactory;
  */
 public class TupleIteratorTest
 {
-	private Logger log = LoggerFactory.getLogger ( this.getClass () );
+	private Logger log = LogManager.getLogger ( this.getClass () );
 	
 	@Test
 	public void testBasics ()

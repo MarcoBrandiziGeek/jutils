@@ -9,8 +9,8 @@ import org.junit.rules.TestRule;
 import org.junit.runner.Description;
 import org.junit.runner.notification.RunListener;
 import org.junit.runners.model.Statement;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * # An output decorator for JUnit
@@ -26,7 +26,7 @@ import org.slf4j.LoggerFactory;
  * [here](http://maven.apache.org/plugins/maven-surefire-plugin/examples/junit.html#Using_custom_listeners_and_reporters)
  * for what concerns Maven/Surefire. The JUtils's POM is itself another example of that.  
  * 
- * **WARNING**: this uses SLF4J, you need to enable the INFO level to see anything.  
+ * **WARNING**: this uses Log4j, you need to enable the INFO level to see anything.  
  * 
  * <dl><dt>date</dt><dd>Jan 27, 2012</dd></dl>
  * @author brandizi
@@ -34,7 +34,7 @@ import org.slf4j.LoggerFactory;
  */
 public class TestOutputDecorator extends RunListener implements TestRule 
 {
-	private Logger log = LoggerFactory.getLogger ( this.getClass () );
+	private Logger log = LogManager.getLogger ( this.getClass () );
 	
 	/**
 	 * Common head/trail log reporter.

@@ -17,15 +17,15 @@ public class IOUtilsTest
 	@Test
 	public void testReadResource () throws IOException
 	{
-		String result = IOUtils.readResource ( "logback.xml" );
-		Assert.assertTrue ( "readResource( path ) error!", result.contains ( "<configuration>" ) );
+		String result = IOUtils.readResource ( "log4j2-test.yaml" );
+		Assert.assertTrue ( "readResource( path ) error!", result.contains ( "Configuration:" ) );
 	}
 
 	@Test
 	public void testReadResourceWithClass () throws IOException
 	{
-		String result = IOUtils.readResource ( IOUtilsTest.class, "logback.xml" );
-		Assert.assertTrue ( "readResource( class, path ) error!", result.contains ( "<configuration>" ) );
+		String result = IOUtils.readResource ( IOUtilsTest.class, "log4j2-test.yaml" );
+		Assert.assertTrue ( "readResource( class, path ) error!", result.contains ( "Configuration:" ) );
 	}
 
 	

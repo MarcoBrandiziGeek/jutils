@@ -1,11 +1,21 @@
 # Revision History
 
-*This file was last revised on 2026-09-07*. **Please keep this note updated**.
+*This file was last revised on 2026-12-04*. **Please keep this note updated**.
 
-## 16.2.1-SNAPSHOT
+## 17.0-SNAPSHOT
+* **Logging migrated from SLF4J to Log4j 2 (breaking changes)**. jutils now depends on `log4j-api` only, clients 
+  choose their own Log4j backend. SLF4J is no longer used directly, Lidalia (`lidalia-slf4j-ext`) has been 
+  removed in favour of Log4j's native `log ( Level, ... )`. Hence:
+  * `ProgressLogger.setLoggingLevel()`, `MultipleAttemptsExecutor.setAttemptMsgLogLevel()`, 
+    `BatchService.setSubmissionMsgLogLevel()` (and the corresponding getters) now use `org.apache.logging.log4j.Level`.
+  * `ExceptionLogger.getLogger( Logger )` now takes a Log4j `Logger`.
+  * The protected `log` fields in classes like `BatchService`, `BatchProcessor`, `ObjectStore` are now 
+    Log4j `Logger`s, so subclasses need to be recompiled.
+  * Tests now use Log4j + YAML configuration (`log4j2-test.yaml`) instead of Logback.
 * `PaginationIterator.offsetBasedElementsIterator()` helper added.
 * **Experimental** helper `ReactorUtils.pagedFlux()` added.
 * Method `build( visitor )` removed from `ParallelBatchFluxBuilder` (too weird and not very useful), [commit](https://github.com/marco-brandizi/jutils/commit/c2b838a0d).
+* Java migrated to 25. **No backward compatibility**.
 
 
 ## 16.2

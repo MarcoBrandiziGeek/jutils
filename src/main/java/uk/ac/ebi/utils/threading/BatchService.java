@@ -11,9 +11,9 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 import uk.ac.ebi.utils.threading.BatchServiceTask.TaskComparator;
-import uk.org.lidalia.slf4jext.Level;
-import uk.org.lidalia.slf4jext.Logger;
-import uk.org.lidalia.slf4jext.LoggerFactory;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 
 /**
@@ -63,7 +63,7 @@ public class BatchService<TK extends BatchServiceTask>
 	
 	
 	private Level submissionMsgLogLevel = Level.INFO;
-	protected Logger log = LoggerFactory.getLogger ( this.getClass () );
+	protected Logger log = LogManager.getLogger ( this.getClass () );
 	
 	/**
 	 * The custom {@link PoolSizeTuner} that is used to optimise this service. You probably will never need to extend this, 

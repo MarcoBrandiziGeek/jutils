@@ -2,8 +2,8 @@ package uk.ac.ebi.utils.runcontrol;
 
 import org.junit.Assert;
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 import uk.ac.ebi.utils.runcontrol.StatsExecutorTest.Tester;
 import uk.ac.ebi.utils.time.XStopWatch;
@@ -17,7 +17,7 @@ import uk.ac.ebi.utils.time.XStopWatch;
  */
 public class RateLimitedExecutorTest
 {
-	private Logger log = LoggerFactory.getLogger ( this.getClass () );
+	private Logger log = LogManager.getLogger ( this.getClass () );
 	
 	@Test
 	public void testBasics () 

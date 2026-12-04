@@ -46,8 +46,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 
 /**
@@ -63,7 +63,7 @@ public class ObjectStore<T, K, V>
 	private Map<T, Map<K, V>> types = new HashMap<> ();
 	protected int size = 0;
 
-	protected final Logger log = LoggerFactory.getLogger ( this.getClass () );
+	protected final Logger log = LogManager.getLogger ( this.getClass () );
 
 	protected Map<T, Map<K, V>> getInternalTypes ()
 	{

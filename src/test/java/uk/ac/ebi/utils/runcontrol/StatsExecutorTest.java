@@ -5,8 +5,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.commons.lang3.RandomUtils;
 import org.junit.Assert;
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 import uk.ac.ebi.utils.time.XStopWatch;
 
@@ -19,7 +19,7 @@ import uk.ac.ebi.utils.time.XStopWatch;
  */
 public class StatsExecutorTest
 {
-	private Logger log = LoggerFactory.getLogger ( this.getClass () );
+	private Logger log = LogManager.getLogger ( this.getClass () );
 	public static final double FAIL_RATE = 0.03;
 	public static final long TASK_MAX_TIME = 10;
 	
@@ -28,7 +28,7 @@ public class StatsExecutorTest
 	{
 		public AtomicInteger calls = new AtomicInteger ( 0 );
 		public double failRate = FAIL_RATE;
-		private Logger log = LoggerFactory.getLogger ( this.getClass () );
+		private Logger log = LogManager.getLogger ( this.getClass () );
 
 		public void run ()
 		{

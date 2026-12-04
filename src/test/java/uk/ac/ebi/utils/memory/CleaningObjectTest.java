@@ -2,8 +2,8 @@ package uk.ac.ebi.utils.memory;
 
 import org.junit.Ignore;
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 /**
  *
@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
  */
 public class CleaningObjectTest
 {
-	private Logger log = LoggerFactory.getLogger ( this.getClass () );
+	private Logger log = LogManager.getLogger ( this.getClass () );
 	
 	private class SelfDisposingObject extends CleaningObject
 	{

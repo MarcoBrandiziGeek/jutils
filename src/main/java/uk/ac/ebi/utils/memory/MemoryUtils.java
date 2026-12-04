@@ -45,8 +45,8 @@ package uk.ac.ebi.utils.memory;
 import java.lang.ref.Cleaner;
 import java.lang.ref.Cleaner.Cleanable;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 /**
  *
@@ -60,7 +60,7 @@ import org.slf4j.LoggerFactory;
  */
 public class MemoryUtils
 {
-	private final static Logger log = LoggerFactory.getLogger ( MemoryUtils.class );
+	private final static Logger log = LogManager.getLogger ();
 
 	private MemoryUtils () {}
 

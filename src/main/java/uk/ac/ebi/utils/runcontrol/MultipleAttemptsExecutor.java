@@ -7,9 +7,9 @@ import com.machinezoo.noexception.throwing.ThrowingRunnable;
 
 import uk.ac.ebi.utils.exceptions.ExceptionUtils;
 import uk.ac.ebi.utils.exceptions.UncheckedInterruptedException;
-import uk.org.lidalia.slf4jext.Level;
-import uk.org.lidalia.slf4jext.Logger;
-import uk.org.lidalia.slf4jext.LoggerFactory;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 
 /**
@@ -29,7 +29,7 @@ public class MultipleAttemptsExecutor implements Executor
 	private Class<Exception>[] interceptedExceptions;
 	
 	private Level attemptMsgLogLevel = Level.INFO;
-	private Logger log = LoggerFactory.getLogger ( this.getClass () );
+	private Logger log = LogManager.getLogger ( this.getClass () );
 	
 	@SafeVarargs
 	@SuppressWarnings ( "unchecked" )

@@ -72,8 +72,8 @@ import java.util.stream.Stream;
 import org.apache.commons.io.input.ReaderInputStream;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 import com.google.common.io.Resources;
 
@@ -93,7 +93,7 @@ import uk.ac.ebi.utils.exceptions.UncheckedFileNotFoundException;
  */
 public class IOUtils 
 {
-	private static Logger log = LoggerFactory.getLogger ( IOUtils.class );
+	private static Logger log = LogManager.getLogger ();
 	
 	private IOUtils () {}
 		

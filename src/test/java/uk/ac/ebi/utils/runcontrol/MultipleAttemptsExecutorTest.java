@@ -4,8 +4,8 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Assert;
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 /**
  * Tests for {@link MultipleAttemptsExecutor}.
@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
  */
 public class MultipleAttemptsExecutorTest
 {
-	Logger log = LoggerFactory.getLogger ( this.getClass () );
+	Logger log = LogManager.getLogger ( this.getClass () );
 	
 	int runCt = 0;
 	

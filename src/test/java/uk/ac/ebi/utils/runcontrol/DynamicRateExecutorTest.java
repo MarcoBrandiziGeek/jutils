@@ -2,8 +2,8 @@ package uk.ac.ebi.utils.runcontrol;
 
 import org.junit.Assert;
 import org.junit.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 import uk.ac.ebi.utils.runcontrol.StatsExecutorTest.Tester;
 import uk.ac.ebi.utils.time.XStopWatch;
@@ -21,7 +21,7 @@ public class DynamicRateExecutorTest
 	private double rate = 50;
 	private XStopWatch timer = new XStopWatch ();
 
-	private Logger log = LoggerFactory.getLogger ( this.getClass () );
+	private Logger log = LogManager.getLogger ( this.getClass () );
 	
 	private class TestExecutor extends DynamicRateExecutor
 	{
