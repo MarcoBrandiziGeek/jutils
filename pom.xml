@@ -31,8 +31,8 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <slf4j.version>2.0.17</slf4j.version>
-   	<spring.version>7.0.7</spring.version>
+    <slf4j.version>2.0.20</slf4j.version>
+   	<spring.version>7.1.0</spring.version>
   </properties>
 
   <scm>
@@ -78,13 +78,13 @@
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
-			<version>3.18.0</version>
+			<version>3.22.0</version>
 		</dependency>
 		
 		<dependency>
 		  <groupId>org.apache.commons</groupId>
 		  <artifactId>commons-text</artifactId>
-		  <version>1.12.0</version>
+		  <version>1.15.0</version>
 		</dependency>		
 
 	  <dependency>
@@ -127,13 +127,12 @@
 			You typically need the dependency for sub-packages as well.
 			
 			If a jutils package make use of any optional dependency, it has the prefix 
-			uk.ac.ebi.utils.opt.* Moreover, usually the artifactId is reused as base name for the 
-			jutils package.
+			uk.ac.ebi.utils.opt.* Moreover, usually the dependency's artifactId is reused as base name 
+			for the jutils package.
 			
 			The above rules should make it easy to match jutils dependencies with optional 3rd-party dependencies
 			they rely upon when used.
-			
-			TODO: Use this approach to turn jutils back to a single package. 
+
 		-->
 		
 		<!-- Required by:
@@ -171,7 +170,7 @@
 		<dependency>
 			<groupId>commons-io</groupId>
 			<artifactId>commons-io</artifactId>
-			<version>2.17.0</version>
+			<version>2.22.0</version>
 			<optional>true</optional>
 		</dependency>
 
@@ -254,7 +253,7 @@
 	      <artifactId>maven-compiler-plugin</artifactId>
 	      <version>3.15.0</version>
 	      <configuration>
-	      	<release>21</release>
+	      	<release>25</release>
 	        <encoding>utf-8</encoding>
 	      </configuration>
 	    </plugin>
@@ -275,7 +274,7 @@
 		  <plugin>
 		    <groupId>org.apache.maven.plugins</groupId>
 		    <artifactId>maven-surefire-plugin</artifactId>
-		    <version>3.5.1</version>
+		    <version>3.6.1</version>
 		    <configuration>
 		      <properties>
 		        <property>
