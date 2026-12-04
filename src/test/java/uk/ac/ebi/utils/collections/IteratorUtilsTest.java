@@ -1,12 +1,11 @@
 package uk.ac.ebi.utils.collections;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Iterator;
 
 import org.apache.commons.lang3.mutable.MutableInt;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  *
@@ -29,15 +28,24 @@ public class IteratorUtilsTest
 		
 		Integer i1 = 0;
 		while ( itr.hasNext () )
-			assertEquals ( "Wrong value returned by the iterator!", i1++, itr.next () );
+		{
+			assertThat ( itr.next () )
+				.as ( "Iterator value #%d", i1 )
+				.isEqualTo ( i1 );
+			i1++;
+		}
 		
-		assertEquals ( "Wrong end value after the iteration", n, i1 );
+		assertThat ( i1 )
+			.as ( "End value after the iteration" )
+			.isEqualTo ( n );
 	}
 	
 	@Test
 	public void testSupplier2IteratorEmptySupplier ()
 	{
 		Iterator<Integer> itr = IteratorUtils.supplier2Iterator ( () -> null );
-		assertFalse ( "Empty iterator has an element!", itr.hasNext () );
+		assertThat ( itr )
+			.as ( "Iterator over an empty supplier" )
+			.isExhausted ();
 	}
 }

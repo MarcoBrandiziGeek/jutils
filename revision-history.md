@@ -3,6 +3,14 @@
 *This file was last revised on 2026-12-04*. **Please keep this note updated**.
 
 ## 17.0-SNAPSHOT
+* **Tests migrated from JUnit 4 to JUnit 6 (Jupiter) and AssertJ (breaking changes)**:
+  * JUnit is no longer a compile dependency, it's now optional (`junit-jupiter-api`, `junit-platform-launcher`), 
+    declare it in your project if you use the JUnit utilities below.
+  * `uk.ac.ebi.utils.test.junit.TestOutputDecorator` replaced by `uk.ac.ebi.utils.opt.test.junit.TestOutputDecorator`, 
+    which is a JUnit Platform `TestExecutionListener` (can be registered via Surefire's `listener` property) and a Jupiter extension (`@ExtendWith`).
+  * `TestEntityMgrProvider` is now a Jupiter extension, to be used with `@RegisterExtension` instead of `@Rule`.
+  * `system-rules` dependency removed.
+  * All tests in jutils rewritten using JUnit 6 and AssertJ, to enhance readability and expressiveness.
 * **Logging migrated from SLF4J to Log4j 2 (breaking changes)**. jutils now depends on `log4j-api` only, clients 
   choose their own Log4j backend. SLF4J is no longer used directly, Lidalia (`lidalia-slf4j-ext`) has been 
   removed in favour of Log4j's native `log ( Level, ... )`. Hence:

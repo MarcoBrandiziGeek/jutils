@@ -1,9 +1,8 @@
 package uk.ac.ebi.utils.collections;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  *
@@ -22,8 +21,10 @@ public class ListUtilsTest
 		
 		OptionsMap rowMap = ListUtils.getRow ( headers, row );
 
-		assertNotNull ( "Result is null!", rowMap );
-		assertEquals ( "Wrong result size!", headers.length, rowMap.size () );
+		assertThat ( rowMap )
+			.as ( "Result row" )
+			.isNotNull ()
+			.hasSize ( headers.length );
 		
 		verifyGetRow ( headers, row, rowMap );
 	}
@@ -36,8 +37,10 @@ public class ListUtilsTest
 		
 		OptionsMap rowMap = ListUtils.getRow ( headers, row );
 
-		assertNotNull ( "Result is null!", rowMap );
-		assertEquals ( "Wrong result size!", 0, rowMap.size () );
+		assertThat ( rowMap )
+			.as ( "Result row" )
+			.isNotNull ()
+			.isEmpty ();
 	}
 
 	@Test
@@ -48,8 +51,10 @@ public class ListUtilsTest
 		
 		OptionsMap rowMap = ListUtils.getRow ( headers, row );
 
-		assertNotNull ( "Result is null!", rowMap );
-		assertEquals ( "Wrong result size!", 2, rowMap.size () );
+		assertThat ( rowMap )
+			.as ( "Result row" )
+			.isNotNull ()
+			.hasSize ( 2 );
 		verifyGetRow ( headers, row, rowMap );
 	}
 	
@@ -61,11 +66,9 @@ public class ListUtilsTest
 		{
 			String h = headers [ j ];
 			
-			assertEquals (  
-				String.format ( "Wrong result value for '%s'!", h ),
-				row [ j ],
-				rowMap.get ( h )
-			);
+			assertThat ( rowMap.get ( h ) )
+				.as ( "Result value for '%s'", h )
+				.isEqualTo ( row [ j ] );
 		}
 	}
 }

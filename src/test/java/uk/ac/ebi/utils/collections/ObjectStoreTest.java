@@ -53,15 +53,9 @@
 package uk.ac.ebi.utils.collections;
 
 import static java.lang.System.out;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class ObjectStoreTest
 {
@@ -82,8 +76,10 @@ public class ObjectStoreTest
 	public void testGet ()
 	{
 		Object o = store.get ( "type2", 1 );
-		assertNotNull ( "Could not retrieve the original object!",  o );
-		assertEquals ( "Retrieved object is not the same!", o, testObj );
+		assertThat ( o )
+			.as ( "Retrieved object" )
+			.isNotNull ()
+			.isEqualTo ( testObj );
 		out.println ( "Retrieved Object: " + o );
 	}
 
@@ -95,13 +91,17 @@ public class ObjectStoreTest
 	public void testRemove ()
 	{
 		Object o = store.get ( "type1", 2 );
-		assertNotNull ( "Could not retrieve the original object!",  o );
-		assertTrue ( "Retrieved object is wrong!", "Object 1.2".equals ( o ) );
+		assertThat ( o )
+			.as ( "Retrieved object" )
+			.isNotNull ()
+			.isEqualTo ( "Object 1.2" );
 		out.println ( "Retrieved Object: " + o );
 
 		store.put ( "type1", 2, null );
 		Object o1 = store.get ( "type1", 2 );
-		assertNull ( "Could not delete the entry '" + o + "'", o1 );
+		assertThat ( o1 )
+			.as ( "Entry '%s' after deletion", o )
+			.isNull ();
 		out.println ( "Entry '" + o + "' successfully deleted" );
 
 	}
@@ -112,38 +112,38 @@ public class ObjectStoreTest
 	{
 		// Addition
 		int sz = store.size ();
-		assertEquals ( "Wrong size: " + sz, sz, 3 );
+		assertThat ( sz ).as ( "Store size" ).isEqualTo ( 3 );
 		out.println ( "OK, size is 3" );
 
 		// Removal
 		store.put ( "type1", 1, null );
 		sz = store.size ();
-		assertEquals ( "Wrong size: " + sz, sz, 2 );
+		assertThat ( sz ).as ( "Store size after removal" ).isEqualTo ( 2 );
 		out.println ( "OK, size is 2 after removal" );
 
 		// Non existing entry
 		store.put ( "type1", 100, null );
 		sz = store.size ();
-		assertEquals ( "Wrong size: " + sz, sz, 2 );
+		assertThat ( sz ).as ( "Store size after removal of non existing entry" ).isEqualTo ( 2 );
 		out.println ( "OK, size is still 2 after removal of non existing entry" );
 
 		// Non existing entry / 2
 		store.put ( "type11", 100, null );
 		sz = store.size ();
-		assertEquals ( "Wrong size: " + sz, sz, 2 );
+		assertThat ( sz ).as ( "Store size after removal of non existing entry/2" ).isEqualTo ( 2 );
 		out.println ( "OK, size is still 2 after removal of non existing entry/2" );
 
 		// removal idempotency
 		store.put ( "type1", 1, null );
 		sz = store.size ();
-		assertEquals ( "Wrong size: " + sz, sz, 2 );
+		assertThat ( sz ).as ( "Store size after re-removal" ).isEqualTo ( 2 );
 		out.println ( "OK, size is still 2 after re-removal" );
 
 		// Try to remove something from empty store
 		ObjectStore<Integer, Integer, String> store1 = new ObjectStore<Integer, Integer, String> ();
 		store1.put ( 1, 2, null );
 		sz = store1.size ();
-		assertEquals ( "Wrong size: " + sz, sz, 0 );
+		assertThat ( sz ).as ( "Empty store size after removal" ).isEqualTo ( 0 );
 		out.println ( "OK, size is 0 after removal of an empty key" );
 	}
 
@@ -159,7 +159,9 @@ public class ObjectStoreTest
 				ct++;
 		}
 
-		assertEquals ( "Uh?! I've printed the wrong number of items", ct, sz );
+		assertThat ( ct )
+			.as ( "Number of printed items" )
+			.isEqualTo ( sz );
 		out.println ( "I've printed " + sz + " values, as expected" );
 	}
 
@@ -172,15 +174,13 @@ public class ObjectStoreTest
 			for ( int key: store.typeKeys ( type ) )
 				sortedStore.put ( type, key, store.get ( type, key ) );
 		
-		List<String> ltypes = sortedStore.types ().stream ().collect ( Collectors.toList () );
-		assertEquals ( "Wrong types (size)!", 2, ltypes.size () );
-		assertEquals ( "Wrong type (0)!", "type1", ltypes.get ( 0 ) );
-		assertEquals ( "Wrong type (1)!", "type2", ltypes.get ( 1 ) );
+		assertThat ( sortedStore.types () )
+			.as ( "Sorted types" )
+			.containsExactly ( "type1", "type2" );
 		
-		List<Integer> lkeys = sortedStore.typeKeys ( "type1" ).stream ().collect ( Collectors.toList () );
-		assertEquals ( "Wrong keys (size)!", 2, lkeys.size () );
-		assertEquals ( "Wrong key (0)!", 1, (int) lkeys.get ( 0 ) );
-		assertEquals ( "Wrong key (1)!", 2, (int) lkeys.get ( 1 ) );		
+		assertThat ( sortedStore.typeKeys ( "type1" ) )
+			.as ( "Sorted keys for type1" )
+			.containsExactly ( 1, 2 );
 	}
 	
 }

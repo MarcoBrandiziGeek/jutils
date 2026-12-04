@@ -1,6 +1,7 @@
 package uk.ac.ebi.utils.collections;
 
 import static java.util.Spliterator.IMMUTABLE;
+import static org.assertj.core.api.Assertions.assertThat;
 import static java.util.Spliterator.NONNULL;
 import static java.util.Spliterator.ORDERED;
 
@@ -10,8 +11,7 @@ import java.util.Spliterators;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -81,7 +81,9 @@ public class TupleIteratorTest
 		
 		
 		log.info ( "Results:\n{}\n", Arrays.deepToString ( results ) );
-		Assert.assertTrue ( "unexpected resulting array!", Arrays.deepEquals ( results, expectedData ) );
+		assertThat ( results )
+			.as ( "Resulting tuples" )
+			.containsExactly ( (Object[]) expectedData );
 	}	
 	
 }

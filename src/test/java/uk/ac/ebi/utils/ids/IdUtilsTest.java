@@ -1,9 +1,10 @@
 package uk.ac.ebi.utils.ids;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.util.stream.IntStream;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -24,11 +25,15 @@ public class IdUtilsTest
 		String hash = IdUtils.hashUriSignature ( s );
 	
 		log.info ( "Hash for \"{}\" is '{}'", s, hash );
-		Assert.assertNotNull ( "hash is null!", hash );
-		Assert.assertTrue ( "hash doesn't match!", hash.contains ( "65a8e27d8879283831b664bd8b7f0ad4" ) );
+		assertThat ( hash )
+			.as ( "Hash for \"%s\"", s )
+			.isNotNull ()
+			.contains ( "65a8e27d8879283831b664bd8b7f0ad4" );
 		
 		// Just in case
-		Assert.assertFalse ( "Same hashes?!", hash.equals ( IdUtils.hashUriSignature ( s.toLowerCase () ) ));
+		assertThat ( IdUtils.hashUriSignature ( s.toLowerCase () ) )
+			.as ( "Hash for the lower-case string (should differ)" )
+			.isNotEqualTo ( hash );
 	}
 
 
@@ -38,12 +43,16 @@ public class IdUtilsTest
 		String id = IdUtils.createCompactUUID ();
 		
 		log.info ( "ID is '{}'", id );
-		Assert.assertNotNull ( "Id is null!", id );
-		Assert.assertEquals ( "ID length is wrong! ", 22, id.length () );
+		assertThat ( id )
+			.as ( "Compact UUID" )
+			.isNotNull ()
+			.hasSize ( 22 );
 		
 		// Just in case
 		IntStream.rangeClosed ( 1, 100 ).forEach ( 
-			i -> Assert.assertFalse ( "A duplicate ID?!?", id.equals ( IdUtils.createCompactUUID () ) )
+			i -> assertThat ( IdUtils.createCompactUUID () )
+				.as ( "New compact UUID #%d (shouldn't be a duplicate)", i )
+				.isNotEqualTo ( id )
 		);
 	}
 	

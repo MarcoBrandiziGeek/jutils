@@ -1,18 +1,14 @@
 package uk.ac.ebi.utils.collections;
 
-import static java.lang.String.format;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * TODO: comment me!
@@ -29,17 +25,14 @@ public class CollectionsUtilsTest
 		String s = "Hello, World";
 		Set<String> set = CollectionsUtils.asUnmodifiableSet ( s );
 		
-		assertNotNull ( "null result!", set );
-		assertEquals ( "Bad result size!", 1, set.size () );
-		assertTrue ( "Bad result value!", set.contains ( s ) );
+		assertThat ( set )
+			.as ( "Result set" )
+			.isNotNull ()
+			.containsExactly ( s );
 		
-		try {
-			set.add ( "Another" );
-			Assert.fail ( "Set looks modifiable!" );
-		}
-		catch ( UnsupportedOperationException ex ) {
-			// Nothing to do
-		}
+		assertThatExceptionOfType ( UnsupportedOperationException.class )
+			.as ( "Set looks modifiable!" )
+			.isThrownBy ( () -> set.add ( "Another" ) );
 	}
 
 	@Test
@@ -48,17 +41,14 @@ public class CollectionsUtilsTest
 		Set<Integer> testSet = Set.of ( 1, 2, 3 );
 		Set<Integer> set = CollectionsUtils.asUnmodifiableSet ( testSet );
 		
-		assertNotNull ( "null result!", set );
-		assertEquals ( "Bad result size!", testSet.size (), set.size () );
-		assertEquals ( "Bad result value!", testSet, set );
+		assertThat ( set )
+			.as ( "Result set" )
+			.isNotNull ()
+			.isEqualTo ( testSet );
 		
-		try {
-			set.add ( 100 );
-			Assert.fail ( "Set looks modifiable!" );
-		}
-		catch ( UnsupportedOperationException ex ) {
-			// Nothing to do
-		}		
+		assertThatExceptionOfType ( UnsupportedOperationException.class )
+			.as ( "Set looks modifiable!" )
+			.isThrownBy ( () -> set.add ( 100 ) );
 	}
 
 	@Test
@@ -66,16 +56,14 @@ public class CollectionsUtilsTest
 	{
 		Set<String> set = CollectionsUtils.asUnmodifiableSet ( null );
 		
-		assertNotNull ( "null result!", set );
-		assertTrue ( "Bad result size!", set.isEmpty () );
+		assertThat ( set )
+			.as ( "Result set" )
+			.isNotNull ()
+			.isEmpty ();
 		
-		try {
-			set.add ( "Another" );
-			Assert.fail ( "Set looks modifiable!" );
-		}
-		catch ( UnsupportedOperationException ex ) {
-			// Nothing to do
-		}		
+		assertThatExceptionOfType ( UnsupportedOperationException.class )
+			.as ( "Set looks modifiable!" )
+			.isThrownBy ( () -> set.add ( "Another" ) );
 	}	
 
 	@Test
@@ -84,23 +72,14 @@ public class CollectionsUtilsTest
 		List<Integer> testList = List.of ( 1, 2, 3 );
 		Set<Integer> set = CollectionsUtils.asUnmodifiableSet ( testList );
 		
-		assertNotNull ( "null result!", set );
-		assertEquals ( "Bad result size!", testList.size (), set.size () );
+		assertThat ( set )
+			.as ( "Result set" )
+			.isNotNull ()
+			.containsExactlyInAnyOrderElementsOf ( testList );
 		
-		testList.stream ()
-		.forEach ( e -> assertTrue ( 
-			format ( "Bad result content (doesn't contain %s)!", e),
-			set.contains ( e ) 
-		));
-		
-		try {
-			set.add ( 100 );
-			Assert.fail ( "Set looks modifiable!" );
-		}
-		catch ( UnsupportedOperationException ex ) {
-			// Nothing to do
-		}
-		
+		assertThatExceptionOfType ( UnsupportedOperationException.class )
+			.as ( "Set looks modifiable!" )
+			.isThrownBy ( () -> set.add ( 100 ) );
 	}
 	
 	
@@ -110,17 +89,14 @@ public class CollectionsUtilsTest
 		String s = "Hello, World";
 		List<String> list = CollectionsUtils.asUnmodifiableList ( s );
 		
-		assertNotNull ( "null result!", list );
-		assertEquals ( "Bad result size!", 1, list.size () );
-		assertTrue ( "Bad result value!", list.contains ( s ) );
+		assertThat ( list )
+			.as ( "Result list" )
+			.isNotNull ()
+			.containsExactly ( s );
 		
-		try {
-			list.add ( "Another" );
-			Assert.fail ( "List looks modifiable!" );
-		}
-		catch ( UnsupportedOperationException ex ) {
-			// Nothing to do
-		}		
+		assertThatExceptionOfType ( UnsupportedOperationException.class )
+			.as ( "List looks modifiable!" )
+			.isThrownBy ( () -> list.add ( "Another" ) );
 	}
 
 	@Test
@@ -129,17 +105,14 @@ public class CollectionsUtilsTest
 		List<Integer> testList = List.of ( 1, 2, 3 );
 		List<Integer> list = CollectionsUtils.asUnmodifiableList ( testList );
 		
-		assertNotNull ( "null result!", list );
-		assertEquals ( "Bad result size!", testList.size (), list.size () );
-		assertEquals ( "Bad result value!", testList, list );
+		assertThat ( list )
+			.as ( "Result list" )
+			.isNotNull ()
+			.isEqualTo ( testList );
 		
-		try {
-			list.add ( 100 );
-			Assert.fail ( "List looks modifiable!" );
-		}
-		catch ( UnsupportedOperationException ex ) {
-			// Nothing to do
-		}				
+		assertThatExceptionOfType ( UnsupportedOperationException.class )
+			.as ( "List looks modifiable!" )
+			.isThrownBy ( () -> list.add ( 100 ) );
 	}
 
 	@Test
@@ -147,16 +120,14 @@ public class CollectionsUtilsTest
 	{
 		List<String> list = CollectionsUtils.asUnmodifiableList ( null );
 		
-		assertNotNull ( "null result!", list );
-		assertTrue ( "Bad result size!", list.isEmpty () );
+		assertThat ( list )
+			.as ( "Result list" )
+			.isNotNull ()
+			.isEmpty ();
 		
-		try {
-			list.add ( "First" );
-			Assert.fail ( "List looks modifiable!" );
-		}
-		catch ( UnsupportedOperationException ex ) {
-			// Nothing to do
-		}		
+		assertThatExceptionOfType ( UnsupportedOperationException.class )
+			.as ( "List looks modifiable!" )
+			.isThrownBy ( () -> list.add ( "First" ) );
 	}
 	
 	@Test
@@ -165,22 +136,14 @@ public class CollectionsUtilsTest
 		Set<Integer> testSet = Set.of ( 1, 2, 3 );
 		List<Integer> list = CollectionsUtils.asUnmodifiableList ( testSet );
 		
-		assertNotNull ( "null result!", list );
-		assertEquals ( "Bad result size!", testSet.size (), list.size () );
+		assertThat ( list )
+			.as ( "Result list" )
+			.isNotNull ()
+			.containsExactlyInAnyOrderElementsOf ( testSet );
 		
-		testSet.stream ()
-		.forEach ( e -> assertTrue ( 
-			format ( "Bad result content (doesn't contain %s)!", e),
-			list.contains ( e ) 
-		));
-		
-		try {
-			list.add ( 100 );
-			Assert.fail ( "List looks modifiable!" );
-		}
-		catch ( UnsupportedOperationException ex ) {
-			// Nothing to do
-		}		
+		assertThatExceptionOfType ( UnsupportedOperationException.class )
+			.as ( "List looks modifiable!" )
+			.isThrownBy ( () -> list.add ( 100 ) );
 	}
 	
 	
@@ -191,12 +154,15 @@ public class CollectionsUtilsTest
 		String s = "Hello, World";
 		Set<String> set = CollectionsUtils.asSet ( s );
 		
-		assertNotNull ( "null result!", set );
-		assertEquals ( "Bad result size!", 1, set.size () );
-		assertTrue ( "Bad result value!", set.contains ( s ) );
+		assertThat ( set )
+			.as ( "Result set" )
+			.isNotNull ()
+			.containsExactly ( s );
 		
 		set.add ( "Another" );
-		assertEquals ( "Returned set didn't change!", 2, set.size () );
+		assertThat ( set )
+			.as ( "Returned set after add()" )
+			.hasSize ( 2 );
 	}
 
 	@Test
@@ -206,13 +172,18 @@ public class CollectionsUtilsTest
 		testSet = new HashSet<> ( testSet );
 		Set<Integer> set = CollectionsUtils.asSet ( testSet );
 		
-		assertNotNull ( "null result!", set );
-		assertEquals ( "Bad result size!", testSet.size (), set.size () );
-		assertEquals ( "Bad result value!", testSet, set );
+		assertThat ( set )
+			.as ( "Result set" )
+			.isNotNull ()
+			.isEqualTo ( testSet );
 		
 		set.add ( 100 );
-		assertEquals ( "Returned set didn't change!", 4, set.size () );
-		assertEquals ( "The returned list isn't the original one!", 4, testSet.size () );
+		assertThat ( set )
+			.as ( "Returned set after add()" )
+			.hasSize ( 4 );
+		assertThat ( testSet )
+			.as ( "Original set after add() on the returned one (it should be the same)" )
+			.hasSize ( 4 );
 	}
 
 	@Test
@@ -220,11 +191,15 @@ public class CollectionsUtilsTest
 	{
 		Set<String> set = CollectionsUtils.asSet ( null );
 		
-		assertNotNull ( "null result!", set );
-		assertTrue ( "Bad result size!", set.isEmpty () );
+		assertThat ( set )
+			.as ( "Result set" )
+			.isNotNull ()
+			.isEmpty ();
 		
 		set.add ( "First" );
-		assertFalse ( "Returned set didn't change!", set.isEmpty () );
+		assertThat ( set )
+			.as ( "Returned set after add()" )
+			.isNotEmpty ();
 	}	
 
 	@Test
@@ -233,18 +208,15 @@ public class CollectionsUtilsTest
 		List<Integer> testList = List.of ( 1, 2, 3 );
 		Set<Integer> set = CollectionsUtils.asSet ( testList );
 		
-		assertNotNull ( "null result!", set );
-		assertEquals ( "Bad result size!", testList.size (), set.size () );
-		
-		testList.stream ()
-		.forEach ( e -> assertTrue ( 
-			format ( "Bad result content (doesn't contain %s)!", e),
-			set.contains ( e ) 
-		));
+		assertThat ( set )
+			.as ( "Result set" )
+			.isNotNull ()
+			.containsExactlyInAnyOrderElementsOf ( testList );
 		
 		set.add ( 100 );
-		assertEquals ( "Returned set didn't change!", 4, set.size () );
-		
+		assertThat ( set )
+			.as ( "Returned set after add()" )
+			.hasSize ( 4 );
 	}
 	
 	
@@ -254,12 +226,15 @@ public class CollectionsUtilsTest
 		String s = "Hello, World";
 		List<String> list = CollectionsUtils.asList ( s );
 		
-		assertNotNull ( "null result!", list );
-		assertEquals ( "Bad result size!", 1, list.size () );
-		assertTrue ( "Bad result value!", list.contains ( s ) );
+		assertThat ( list )
+			.as ( "Result list" )
+			.isNotNull ()
+			.containsExactly ( s );
 		
 		list.remove ( 0 );
-		assertTrue ( "List didn't change!", list.isEmpty () );
+		assertThat ( list )
+			.as ( "Returned list after remove()" )
+			.isEmpty ();
 	}
 
 	@Test
@@ -268,13 +243,18 @@ public class CollectionsUtilsTest
 		List<Integer> testList = new LinkedList<> ( List.of ( 1, 2, 3 ) );
 		List<Integer> list = CollectionsUtils.asList ( testList );
 		
-		assertNotNull ( "null result!", list );
-		assertEquals ( "Bad result size!", testList.size (), list.size () );
-		assertEquals ( "Bad result value!", testList, list );
+		assertThat ( list )
+			.as ( "Result list" )
+			.isNotNull ()
+			.isEqualTo ( testList );
 				
 		list.add ( 100 );
-		assertEquals ( "List didn't change!", 4, list.size () );
-		assertEquals ( "The returned list isn't the original one!", 4, testList.size () );
+		assertThat ( list )
+			.as ( "Returned list after add()" )
+			.hasSize ( 4 );
+		assertThat ( testList )
+			.as ( "Original list after add() on the returned one (it should be the same)" )
+			.hasSize ( 4 );
 	}
 
 	@Test
@@ -282,11 +262,15 @@ public class CollectionsUtilsTest
 	{
 		List<String> list = CollectionsUtils.asList ( null );
 		
-		assertNotNull ( "null result!", list );
-		assertTrue ( "Bad result size!", list.isEmpty () );
+		assertThat ( list )
+			.as ( "Result list" )
+			.isNotNull ()
+			.isEmpty ();
 		
 		list.add ( "First" );
-		assertFalse ( "List didn't change!", list.isEmpty () );
+		assertThat ( list )
+			.as ( "Returned list after add()" )
+			.isNotEmpty ();
 	}
 	
 	@Test
@@ -295,16 +279,14 @@ public class CollectionsUtilsTest
 		Set<Integer> testSet = Set.of ( 1, 2, 3 );
 		List<Integer> list = CollectionsUtils.asList ( testSet );
 		
-		assertNotNull ( "null result!", list );
-		assertEquals ( "Bad result size!", testSet.size (), list.size () );
-		
-		testSet.stream ()
-		.forEach ( e -> assertTrue ( 
-			format ( "Bad result content (doesn't contain %s)!", e),
-			list.contains ( e ) 
-		));
+		assertThat ( list )
+			.as ( "Result list" )
+			.isNotNull ()
+			.containsExactlyInAnyOrderElementsOf ( testSet );
 		
 		list.remove ( 0 );
-		assertEquals ( "List didn't change!", 2, list.size () );
+		assertThat ( list )
+			.as ( "Returned list after remove()" )
+			.hasSize ( 2 );
 	}
 }

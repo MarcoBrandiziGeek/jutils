@@ -1,10 +1,11 @@
 package uk.ac.ebi.utils.runcontrol;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -39,12 +40,10 @@ public class ProgressLoggerTest
 		
 		log.info ( "Output from the progress logger:\n\n-------------------\n{}-------------------\n", outStr );
 		
-		Assert.assertTrue ( "100 not reported!", outStr.contains ( "100 items processed" ) );
-		Assert.assertFalse ( "101 shouldn't be reported!", outStr.contains ( "101 items processed" ) );
-		Assert.assertTrue ( "201 not reported!", outStr.contains ( "201 items processed" ) );
-		Assert.assertFalse ( "101 shouldn't be reported!", outStr.contains ( "251 items processed" ) );
-		Assert.assertFalse ( "270 shouldn't be reported!", outStr.contains ( "270 items processed" ) );
-		Assert.assertTrue ( "300 not reported!", outStr.contains ( "300 items processed" ) );
+		assertThat ( outStr )
+			.as ( "Progress logger output" )
+			.contains ( "100 items processed", "201 items processed", "300 items processed" )
+			.doesNotContain ( "101 items processed", "251 items processed", "270 items processed" );
 	}
 
 
@@ -69,10 +68,10 @@ public class ProgressLoggerTest
 		
 		log.info ( "Output from the progress logger:\n\n-------------------\n{}-------------------\n", outStr );
 		
-		Assert.assertTrue ( "10% not reported!", outStr.contains ( "10% of items processed" ) );
-		Assert.assertFalse ( "15% shouldn't be reported!", outStr.contains ( "15% of items processed" ) );
-		Assert.assertTrue ( "45% not reported!", outStr.contains ( "45% of items processed" ) );
-		Assert.assertTrue ( "100% not reported!", outStr.contains ( "100% of items processed" ) );
+		assertThat ( outStr )
+			.as ( "Percent progress logger output" )
+			.contains ( "10% of items processed", "45% of items processed", "100% of items processed" )
+			.doesNotContain ( "15% of items processed" );
 	}
 	
 	@Test
@@ -95,8 +94,9 @@ public class ProgressLoggerTest
 		
 		log.info ( "Output from the progress logger:\n\n-------------------\n{}-------------------\n", outStr );
 		
-		Assert.assertTrue ( "10% not reported!", outStr.contains ( "10% of items processed" ) );
-		Assert.assertTrue ( "custom 10% not reported!", outStr.contains ( "custom progress report action: 10%" ) );
+		assertThat ( outStr )
+			.as ( "Progress logger output, with custom report action" )
+			.contains ( "10% of items processed", "custom progress report action: 10%" );
 	}
 	
 }

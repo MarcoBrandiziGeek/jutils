@@ -1,6 +1,7 @@
 package uk.ac.ebi.utils.opt.json;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import java.util.List;
 import java.util.Map;
@@ -11,7 +12,7 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
@@ -80,18 +81,19 @@ public class JacksonJsUtilsTest
 		.map ( refjs::textNode )
 		.collect ( JacksonJsUtils.toArrayNode ( omapper ) );
 		
-		assertEquals ( "JSON array is wrong!",
-			testVals,
-			// Reconstructs the original array from JSON
-			Optional.ofNullable ( jsa )
+		// Reconstructs the original array from JSON
+		Set<String> jsaVals = Optional.ofNullable ( jsa )
 			.map ( ArrayNode::spliterator )
 			.map ( spl -> 
 				StreamSupport.stream ( spl, false )
 				.map ( JsonNode::asText )
 				.collect ( Collectors.toSet () )
 			)
-			.orElse ( null )
-		);
+			.orElse ( null );
+		
+		assertThat ( jsaVals )
+			.as ( "Values from the JSON array" )
+			.isEqualTo ( testVals );
 	}
 	
 	@Test
@@ -106,17 +108,18 @@ public class JacksonJsUtilsTest
 		.map ( foo -> omapper.convertValue ( foo, JsonNode.class ) )
 		.collect ( JacksonJsUtils.toArrayNode ( omapper ) );
 		
-		assertEquals ( "JSON array is wrong!",
-			testVals, 
-			Optional.ofNullable ( jsa )
+		Set<Foo> jsaVals = Optional.ofNullable ( jsa )
 			.map ( ArrayNode::spliterator )
 			.map ( spl -> 
 				StreamSupport.stream ( spl, false )
 				.map ( js -> omapper.convertValue ( js, Foo.class ) )
 				.collect ( Collectors.toSet () )
 			)
-			.orElse ( null )
-		);
+			.orElse ( null );
+		
+		assertThat ( jsaVals )
+			.as ( "Objects from the JSON array" )
+			.isEqualTo ( testVals );
 	}
 	
 	
@@ -138,37 +141,43 @@ public class JacksonJsUtilsTest
 			e -> refjs.numberNode ( e.getValue () )
 		));
 		
-		assertEquals ( "JSON object is wrong!",
-			testVals, 
-			Optional.ofNullable ( jsn )
+		Map<String, Double> jsnVals = Optional.ofNullable ( jsn )
 			.map ( js -> omapper.convertValue ( 
 				js, new TypeReference<Map<String, Double>>(){/**/} ) 
 			)
-			.orElse ( null )
-		);
+			.orElse ( null );
 		
+		assertThat ( jsnVals )
+			.as ( "Values from the JSON object" )
+			.isEqualTo ( testVals );
 	}
 	
 	/**
 	 * The default object merger forbids multiple values per key. 
 	 */
-	@Test ( expected = IllegalArgumentException.class )
+	@Test
 	public void testToObjectFailOnValueClash ()
 	{
 		ObjectMapper omapper = new ObjectMapper ();
 		var refjs = omapper.createObjectNode ();
 
-		Map<String, Double> testVals = Map.of ( 
-			"Hello", 0d, "Hello", 0.5 
-		);
-
-		testVals.entrySet ()
-		.stream ()
-		.collect ( JacksonJsUtils.toObjectNode ( 
-			omapper,
-			Map.Entry::getKey, 
-			e -> refjs.numberNode ( e.getValue () )
-		));
+		// TODO: Map.of() itself throws IllegalArgumentException on duplicated keys, so this test 
+		// isn't actually reaching toObjectNode(). This was so with JUnit 4 too, needs fixing.
+		assertThatIllegalArgumentException ()
+			.as ( "Exception for clashing keys" )
+			.isThrownBy ( () -> {
+				Map<String, Double> testVals = Map.of ( 
+					"Hello", 0d, "Hello", 0.5 
+				);
+		
+				testVals.entrySet ()
+				.stream ()
+				.collect ( JacksonJsUtils.toObjectNode ( 
+					omapper,
+					Map.Entry::getKey, 
+					e -> refjs.numberNode ( e.getValue () )
+				));
+			});
 	}
 	
 	/**
@@ -206,13 +215,14 @@ public class JacksonJsUtilsTest
 			}
 		));
 		
-		assertEquals ( "JSON object is wrong!",
-			testVals, 
-			Optional.ofNullable ( jsn )
+		Map<String, Double> jsnVals = Optional.ofNullable ( jsn )
 			.map ( js -> omapper.convertValue ( 
 				js, new TypeReference<Map<String, Double>>(){/**/} ) 
 			)
-			.orElse ( null )
-		);
+			.orElse ( null );
+		
+		assertThat ( jsnVals )
+			.as ( "Values from the merged JSON object" )
+			.isEqualTo ( testVals );
 	}	
 }

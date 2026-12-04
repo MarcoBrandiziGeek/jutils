@@ -44,16 +44,13 @@
 
 package uk.ac.ebi.utils.reflection;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static uk.ac.ebi.utils.reflection.ReflectionUtils.getTypeArguments;
 
 import java.util.Collection;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Jan 16, 2008
@@ -81,16 +78,20 @@ public class ReflectionUtilsTest
 	@Test
 	public void testGetTypeArguments () {
 		List<Class<?>> args = getTypeArguments ( A.class, B.class );
-		assertNotNull ( "getTypeArguments() with null result! :-(", args );
-		assertEquals ( "getTypeArguments() with wrong result (size)! :-(", 3, args.size () );
+		assertThat ( args )
+			.as ( "getTypeArguments() result" )
+			.isNotNull ()
+			.hasSize ( 3 );
 
-		Class<?> t0 = args.get ( 0 );
-		assertNotNull ( "getTypeArguments() with wrong result (arg 0 is null)!", t0 );
-		assertTrue ( "getTypeArguments() with wrong result (arg 0)! :-(", Integer.class.isAssignableFrom ( t0 ) );
+		assertThat ( args.get ( 0 ) )
+			.as ( "getTypeArguments(), arg 0" )
+			.isNotNull ()
+			.isAssignableTo ( Integer.class );
 		
-		Class<?> t1 = args.get ( 1 );
-		assertNotNull ( "getTypeArguments() with wrong result (arg 1 is null)!", t1 );
-		assertTrue ( "getTypeArguments() with wrong result (arg 1)! :-(",  List.class.isAssignableFrom ( t1 ) );
+		assertThat ( args.get ( 1 ) )
+			.as ( "getTypeArguments(), arg 1" )
+			.isNotNull ()
+			.isAssignableTo ( List.class );
 	}
 
 
@@ -98,23 +99,29 @@ public class ReflectionUtilsTest
 	@Test
 	public void testGetTypeArguments1 () {
 		List<Class<?>> args = getTypeArguments ( A.class, D.class );
-		assertNotNull ( "getTypeArguments1() with null result! :-(", args );
-		assertEquals ( "getTypeArguments1() with wrong result (size)! :-(", 3, args.size () );
+		assertThat ( args )
+			.as ( "getTypeArguments() result, with intermediate class" )
+			.isNotNull ()
+			.hasSize ( 3 );
 
-		Class<?> t2 = args.get ( 2 );
-		assertNotNull ( "getTypeArguments1() with wrong result (arg 2 is null)!", t2 );
-		assertTrue ( "getTypeArguments1() with wrong result (arg 2)! :-(", Integer.class.isAssignableFrom ( t2 ) );
+		assertThat ( args.get ( 2 ) )
+			.as ( "getTypeArguments(), with intermediate class, arg 2" )
+			.isNotNull ()
+			.isAssignableTo ( Integer.class );
 	}
 
 	
 	@Test
 	public void testGetTypeArguments2 () {
 		List<Class<?>> args = getTypeArguments ( A.class, C.class );
-		assertNotNull ( "getTypeArguments2() with null result! :-(", args );
-		assertEquals ( "getTypeArguments2() with wrong result (size)! :-(", 3, args.size () );
+		assertThat ( args )
+			.as ( "getTypeArguments() result, with generic class" )
+			.isNotNull ()
+			.hasSize ( 3 );
 
-		Class<?> t2 = args.get ( 2 );
-		assertNull ( "getTypeArguments1() with wrong result (arg 2 should be null)!", t2 );
+		assertThat ( args.get ( 2 ) )
+			.as ( "getTypeArguments(), with generic class, arg 2 (should be unresolved)" )
+			.isNull ();
 	}
 	
 	@Test
@@ -122,10 +129,14 @@ public class ReflectionUtilsTest
 	{
 		TestClass test = new TestClass ();
 		
-		assertEquals ( "invoke() didn't work!", "Hello World!", 
-			ReflectionUtils.invoke ( test, "publicMethod", new Class<?> [] { String.class }, "World" ) );
+		String result = ReflectionUtils.invoke ( test, "publicMethod", new Class<?> [] { String.class }, "World" );
+		assertThat ( result )
+			.as ( "invoke() result" )
+			.isEqualTo ( "Hello World!" );
 
-		assertEquals ( "invoke() didn't work (protected Method)!", "Hello World!", 
-				ReflectionUtils.invoke ( test, "protectedMethod", new Class<?> [] { String.class }, "World" ) );
+		result = ReflectionUtils.invoke ( test, "protectedMethod", new Class<?> [] { String.class }, "World" );
+		assertThat ( result )
+			.as ( "invoke() result (protected method)" )
+			.isEqualTo ( "Hello World!" );
 	}
 }

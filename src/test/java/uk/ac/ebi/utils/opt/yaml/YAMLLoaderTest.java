@@ -1,18 +1,17 @@
 package uk.ac.ebi.utils.opt.yaml;
 
 import static java.lang.String.format;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 import org.springframework.core.env.StandardEnvironment;
@@ -94,20 +93,19 @@ public class YAMLLoaderTest
 	{
 		Map<String, Object> jso = YAMLLoader.loadYAMLFromFile ( TEST_DATA_DIR + "basic.yml", HashMap.class );
 
-		assertEquals ( "name is wrong!", "Jon", jso.get ( "name" ) );
-		assertEquals ( "surname is wrong!", "Doe", jso.get ( "surname" ) );
+		assertThat ( jso )
+			.as ( "Loaded YAML" )
+			.containsEntry ( "name", "Jon" )
+			.containsEntry ( "surname", "Doe" );
 
 		var addresses = (List<Map<String, Object>>) jso.get ( "addresses" );
-		assertNotNull ( "addresses is null!", addresses );
-		assertEquals ( "addresses is wrong!", 2, addresses.size () );
-		
-		String street = addresses.stream ()
-		.map ( a -> (String) a.get ( "town" ) )
-		.filter ( s -> "Somewhereland".equals ( s ) )
-		.findAny ()
-		.orElse ( null );
-		
-		assertNotNull ( "Probe address not found!", street );
+		assertThat ( addresses )
+			.as ( "addresses" )
+			.isNotNull ()
+			.hasSize ( 2 )
+			.extracting ( a -> a.get ( "town" ) )
+			.as ( "addresses' towns" )
+			.contains ( "Somewhereland" );
 	}
 	
 	/**
@@ -121,11 +119,15 @@ public class YAMLLoaderTest
 	public void testInclusion ()
 	{
 		Map<String, Object> jso = YAMLLoader.loadYAMLFromFile ( TEST_DATA_DIR + "inclusion-main.yml", HashMap.class );
-		assertEquals ( "app name is wrong!", "The Super Cool App", jso.get ( "app name" ) );
-		assertEquals ( "options is wrong!", "default options", jso.get ( "options" ) );		
-		assertEquals ( "'more options' is wrong!", "advanced options", jso.get ( "more options" ) );		
-		assertEquals ( "'yet more options' is wrong!", "WTH you want", jso.get ( "yet more options" ) );
-		assertEquals ( "Overridden version is wrong!", 3.0d, (double) jso.get ( "version" ), 0d );
+		assertThat ( jso )
+			.as ( "Loaded YAML, with inclusions" )
+			.containsEntry ( "app name", "The Super Cool App" )
+			.containsEntry ( "options", "default options" )
+			.containsEntry ( "more options", "advanced options" )
+			.containsEntry ( "yet more options", "WTH you want" );
+		assertThat ( (Double) jso.get ( "version" ) )
+			.as ( "Overridden version" )
+			.isEqualTo ( 3.0d );
 	}
 
 	/**
@@ -139,12 +141,16 @@ public class YAMLLoaderTest
 		Map<String, Object> jso = YAMLLoader.loadYAMLFromFile ( TEST_DATA_DIR + "merge-inclusion-main.yml", HashMap.class );
 		log.debug ( "Result: {}", jso );
 		
-		assertEquals ( "name is wrong!", "The Super Cool App", jso.get ( "name" ) );
+		assertThat ( jso )
+			.as ( "Loaded YAML, with merged inclusions" )
+			.containsEntry ( "name", "The Super Cool App" );
 		
 		// A mix of 'options' and 'options @merge' is used in the files
-		Set<String> opts = new HashSet<> ( (Collection<String> ) jso.get ( "options" ) );
+		var opts = (Collection<String>) jso.get ( "options" );
 		var expectedOpts = Set.of ( "default options", "advanced options", "looking-for-trouble options" );
-		assertEquals ( "'options' is wrong!", expectedOpts, opts );		
+		assertThat ( opts )
+			.as ( "Merged 'options'" )
+			.hasSameElementsAs ( expectedOpts );
 	}
 
 	/**
@@ -157,23 +163,27 @@ public class YAMLLoaderTest
 
 		log.info ( "Result: {}", cfg );
 		
-		assertEquals ( "name is wrong!", "The Super Cool App", cfg.getName () );
-		assertEquals ( "version is wrong!", (Double) 2.5, cfg.getVersion () );
+		assertThat ( cfg.getName () ).as ( "name" ).isEqualTo ( "The Super Cool App" );
+		assertThat ( cfg.getVersion () ).as ( "version" ).isEqualTo ( 2.5 );
 		
 		var expectedOpts = Set.of ( "default options", "advanced options", "looking-for-trouble options" );
-		assertEquals ( "'options' is wrong!", expectedOpts, cfg.getOptions () );		
+		assertThat ( cfg.getOptions () )
+			.as ( "options" )
+			.containsExactlyInAnyOrderElementsOf ( expectedOpts );
 	}
 	
 	/**
 	 * {@link ObjectMapper} throws errors if a YAML field can't be mapped to the target POJO.
 	 * TODO: should we more liberal, via {@link DeserializationFeature#FAIL_ON_UNKNOWN_PROPERTIES}?
 	 */
-	@Test ( expected = UnrecognizedPropertyException.class )
+	@Test
 	public void testMappingWithUnusedFields ()
 	{
-		// We expect it to work, despite the file has a non-mapped field.
-		// So, if there is no exception that is thrown, we're done.
-		YAMLLoader.loadYAMLFromFile ( TEST_DATA_DIR + "mapping-unused-fields.yml", TestTarget.class );
+		assertThatExceptionOfType ( UnrecognizedPropertyException.class )
+			.as ( "Exception for a non-mapped field" )
+			.isThrownBy ( () -> 
+				YAMLLoader.loadYAMLFromFile ( TEST_DATA_DIR + "mapping-unused-fields.yml", TestTarget.class )
+			);
 	}
 	
 	/**
@@ -195,11 +205,13 @@ public class YAMLLoaderTest
 
 		log.info ( "Result: {}", cfg );
 		
-		assertEquals ( "name is wrong!", format ( "The %s App", testName ), cfg.getName () );
-		assertEquals ( "version is wrong!", 2.5d, (double) cfg.getVersion (), 0d );
+		assertThat ( cfg.getName () ).as ( "name" ).isEqualTo ( format ( "The %s App", testName ) );
+		assertThat ( cfg.getVersion () ).as ( "version" ).isEqualTo ( 2.5d );
 		
 		var expectedOpts = Set.of ( "default " + optionsName, "advanced " + optionsName );
-		assertEquals ( "'options' is wrong!", expectedOpts, cfg.getOptions () );			 
+		assertThat ( cfg.getOptions () )
+			.as ( "options" )
+			.containsExactlyInAnyOrderElementsOf ( expectedOpts );
 	}
 
 	/**
@@ -213,15 +225,18 @@ public class YAMLLoaderTest
 	{
 		TestTarget cfg = YAMLLoader.loadYAMLFromFile ( TEST_DATA_DIR + "nested-mapping.yml", TestTarget.class );
 		log.info ( "Result: {}", cfg );
-		assertEquals ( "Wrong name!", "The Super Cool App", cfg.getName () );
-		assertEquals ( "Wrong version!", 2.5d, cfg.getVersion (), 0d );
+		assertThat ( cfg.getName () ).as ( "name" ).isEqualTo ( "The Super Cool App" );
+		assertThat ( cfg.getVersion () ).as ( "version" ).isEqualTo ( 2.5d );
 		
 		TestTarget child = cfg.getChild ();
-		assertEquals ( "Wrong child.name!", "The Child App", child.getName () );
-		assertEquals ( "Wrong child.version!", 6.0, child.getVersion (), 0d );
+		assertThat ( child ).as ( "child" ).isNotNull ();
+		assertThat ( child.getName () ).as ( "child.name" ).isEqualTo ( "The Child App" );
+		assertThat ( child.getVersion () ).as ( "child.version" ).isEqualTo ( 6.0 );
 	
 		var expectedOpts = Set.of ( "default child options", "advanced child options" );
-		assertEquals ( "Wrong child.options!", expectedOpts, child.getOptions () );			 
+		assertThat ( child.getOptions () )
+			.as ( "child.options" )
+			.containsExactlyInAnyOrderElementsOf ( expectedOpts );
 	}
 	
 	/**
@@ -238,11 +253,12 @@ public class YAMLLoaderTest
 
 		log.info ( "Result: {}", cfg );
 		
-		assertEquals ( "name is wrong!", format ( "The %s App", testName ), cfg.getName () );
-		assertEquals ( "version is wrong!", 2.5d, (double) cfg.getVersion (), 0d );
+		assertThat ( cfg.getName () ).as ( "name" ).isEqualTo ( format ( "The %s App", testName ) );
+		assertThat ( cfg.getVersion () ).as ( "version" ).isEqualTo ( 2.5d );
 		
-		var expectedOpts = Set.of ( "default options" );
-		assertEquals ( "'options' is wrong!", expectedOpts, cfg.getOptions () );			 
+		assertThat ( cfg.getOptions () )
+			.as ( "options" )
+			.containsExactly ( "default options" );
 	}
 
 	/**
@@ -256,18 +272,16 @@ public class YAMLLoaderTest
 		log.info ( "Result: {}", cfg );
 		
 		// The localVar placeholder are left unchanged, cause it's defined in the included file only
-		assertEquals ( "name is wrong!", "The Nice App ${localVar}", cfg.getName () );
+		assertThat ( cfg.getName () ).as ( "name" ).isEqualTo ( "The Nice App ${localVar}" );
 		
 		// This is re-defined in the included file, but the upper level wins
-		assertEquals ( "version is wrong!", 2.0d, (double) cfg.getVersion (), 0d );
+		assertThat ( cfg.getVersion () ).as ( "version" ).isEqualTo ( 2.0d );
 		
 		// This is composed by a mix of upper-level and local variables/values. The value is added to the
 		// top-level object, since the including file doesn't mention it.
-		assertEquals ( 
-			"description is wrong!",
-			"The Nice App: Description from the included file. Default version: 1.0",
-			cfg.getDescription ()
-		);
+		assertThat ( cfg.getDescription () )
+			.as ( "description" )
+			.isEqualTo ( "The Nice App: Description from the included file. Default version: 1.0" );
 	}
 	
 	/**
@@ -287,7 +301,9 @@ public class YAMLLoaderTest
 			"Included file is " + Path.of ( TEST_DATA_DIR, "subdir", includedName ).toAbsolutePath ().toString (),
 			"Included dir is " + Path.of ( TEST_DATA_DIR, "subdir" ).toAbsolutePath ().toString ()
 		);
-		assertEquals ( "'options' is wrong!", expectedOpts, cfg.getOptions () );			 
+		assertThat ( cfg.getOptions () )
+			.as ( "options" )
+			.containsExactlyInAnyOrderElementsOf ( expectedOpts );
 	}
 	
 	/**
@@ -304,15 +320,18 @@ public class YAMLLoaderTest
 	{
 		TestTarget cfg = YAMLLoader.loadYAMLFromFile ( TEST_DATA_DIR + "optional-inclusion.yml", TestTarget.class );
 		log.info ( "Result: {}", cfg );
-		assertEquals ( "Wrong name!", "The Super Cool App", cfg.getName () );
-		assertEquals ( "Wrong version!", 2.5d, cfg.getVersion (), 0d );
+		assertThat ( cfg.getName () ).as ( "name" ).isEqualTo ( "The Super Cool App" );
+		assertThat ( cfg.getVersion () ).as ( "version" ).isEqualTo ( 2.5d );
 		
 		TestTarget child = cfg.getChild ();
-		assertEquals ( "Wrong child.name!", "The Child App", child.getName () );
-		assertEquals ( "Wrong child.version!", 6.0, child.getVersion (), 0d );
+		assertThat ( child ).as ( "child" ).isNotNull ();
+		assertThat ( child.getName () ).as ( "child.name" ).isEqualTo ( "The Child App" );
+		assertThat ( child.getVersion () ).as ( "child.version" ).isEqualTo ( 6.0 );
 	
 		var expectedOpts = Set.of ( "default child options", "advanced child options" );
-		assertEquals ( "Wrong child.options!", expectedOpts, child.getOptions () );			 
+		assertThat ( child.getOptions () )
+			.as ( "child.options" )
+			.containsExactlyInAnyOrderElementsOf ( expectedOpts );
 	}
 	
 }

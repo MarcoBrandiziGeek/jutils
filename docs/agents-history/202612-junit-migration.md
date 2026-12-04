@@ -1,9 +1,9 @@
-# Modernise jutils tests: JUnit 4 to JUnit 5 and AssertJ
+# Modernise jutils tests: JUnit 4 to Junit 6 and AssertJ
 
 I want to modernise the test infrastructure and assertions throughout the jutils codebase.
-Mainly, this is about migrating from JUnit 4 to JUnit 5 (Jupiter) and replacing JUnit assertions with AssertJ. Please, proceed as follow.
+Mainly, this is about migrating from JUnit 4 to JUnit 6 (Jupiter) and replacing JUnit assertions with AssertJ. Please, proceed as follow.
 
-## 1. Migrate JUnit 4 to JUnit 5 (Jupiter)
+## 1. Migrate JUnit 4 to JUnit 6 (Jupiter)
 
 - Replace JUnit 4 annotations with their Jupiter equivalents (`@Test`, `@BeforeEach`, `@AfterEach`, `@BeforeAll`, `@AfterAll`, etc.).
 - Migrate test lifecycle methods and test fixtures appropriately.
@@ -16,7 +16,7 @@ Mainly, this is about migrating from JUnit 4 to JUnit 5 (Jupiter) and replacing 
 
 Use AssertJ (`assertj-core`) as the standard assertion library throughout the test suite.
 
-**Do not migrate JUnit 4 assertions to JUnit 5 assertions.** Replace them directly with AssertJ.
+**Do not migrate JUnit 4 assertions to Junit 6 assertions.** Replace them directly with AssertJ.
 
 Requirements:
 
@@ -90,11 +90,15 @@ Do not change production code or rewrite test logic unnecessarily.
 
 ## Test output decorator
 
-The current POM setup `uk.ac.ebi.utils.test.junit.TestOutputDecorator` in surefire. The best replacement for this is [maven-surefire-junit5-tree-reporter](https://github.com/fabriciorby/maven-surefire-junit5-tree-reporter). See how I've configured it in knetminer-api's POM.
+The current POM setup `uk.ac.ebi.utils.test.junit.TestOutputDecorator` in surefire, to decorate test output with the test class and method names.
+
+I understand this can be reimplemented as a `org.junit.platform.launcher.TestExecutionListener`, so let's go that way.
+
+**Important**: currently, the POM imports Junit 4 with the compile scope. Switch it to optional and use the approach explained in the POM that I use for optional dependencies (lines 124-onwards in the POM). This means the new package for the new decorator should be `uk.ac.ebi.utils.opt.test.junit`
 
 ## `TestEntityMgrProvider`
 
-This is based on JUnit 4's `ExternalResource`, which was based on rules and was supposed to be used with @Rule annotations. Reimplement as a JUnit 5 extension.
+This is based on JUnit 4's `ExternalResource`, which was based on rules and was supposed to be used with @Rule annotations. Reimplement as a Junit 6 extension.
 
 ## 6. Validation
 
@@ -104,6 +108,16 @@ This is based on JUnit 4's `ExternalResource`, which was based on rules and was 
 - Check that no JUnit 4 compatibility dependencies remain unless there is a documented reason.
 - Review the resulting tests for readability, consistency and idiomatic AssertJ usage.
 
-The objective is a clean JUnit 5 + AssertJ test suite, with expressive assertions, meaningful failure descriptions and no unnecessary compatibility layers.
+The objective is a clean Junit 6 + AssertJ test suite, with expressive assertions, meaningful failure descriptions and no unnecessary compatibility layers.
 
 Prefer small, reviewable changes and report any migration issues that cannot be resolved without changing test semantics.
+
+## Target framework: JUnit 6
+
+The target is JUnit 6, not JUnit 5.
+
+- Use the latest compatible stable JUnit 6 release.
+- Use JUnit Jupiter for test annotations, lifecycle and extensions.
+- Use JUnit Platform APIs for test execution integration.
+- Use `org.junit:junit-bom` to align all JUnit dependencies.
+- Do not introduce JUnit Vintage or retain JUnit 4 compatibility unnecessarily.

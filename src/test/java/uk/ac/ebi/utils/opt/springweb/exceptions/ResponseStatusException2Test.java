@@ -1,9 +1,9 @@
 package uk.ac.ebi.utils.opt.springweb.exceptions;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -24,7 +24,7 @@ public class ResponseStatusException2Test
 		var ex = new ResponseStatusException2 ( 
 			NOT_FOUND, reason, new RuntimeException ( "foo error" )
 		);
-		assertEquals ( "Wrong exception message!", reason + " (HTTP " + NOT_FOUND + ")", ex.getMessage () );
+		assertThat ( ex ).as ( "Exception" ).hasMessage ( reason + " (HTTP " + NOT_FOUND + ")" );
 	}
 
 	@Test
@@ -32,7 +32,7 @@ public class ResponseStatusException2Test
 	{
 		var reason = "User not found";
 		var ex = new ResponseStatusException2 ( NOT_FOUND.value (), reason, null );
-		assertEquals ( "Wrong exception message!", reason + " (HTTP " + NOT_FOUND + ")", ex.getMessage () );
+		assertThat ( ex ).as ( "Exception" ).hasMessage ( reason + " (HTTP " + NOT_FOUND + ")" );
 	}
 
 
@@ -40,7 +40,7 @@ public class ResponseStatusException2Test
 	public void testCodeNoMsg ()
 	{
 		var ex = new ResponseStatusException2 ( NOT_FOUND, null, null );
-		assertEquals ( "Wrong exception message!", NOT_FOUND.getReasonPhrase () + " (HTTP " + NOT_FOUND + ")", ex.getMessage () );
+		assertThat ( ex ).as ( "Exception" ).hasMessage ( NOT_FOUND.getReasonPhrase () + " (HTTP " + NOT_FOUND + ")" );
 	}
 
 	@Test
@@ -48,7 +48,7 @@ public class ResponseStatusException2Test
 	{
 		var code = 520;
 		var ex = new ResponseStatusException2 ( code, null, null );
-		assertEquals ( "Wrong exception message!", "HTTP " + code, ex.getMessage () );
+		assertThat ( ex ).as ( "Exception" ).hasMessage ( "HTTP " + code );
 	}
 	
 }

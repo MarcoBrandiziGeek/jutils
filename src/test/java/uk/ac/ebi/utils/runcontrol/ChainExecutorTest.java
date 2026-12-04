@@ -1,9 +1,11 @@
 package uk.ac.ebi.utils.runcontrol;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.byLessThan;
+
 import java.util.concurrent.Executor;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -48,11 +50,17 @@ public class ChainExecutorTest
 		
 		double actualRate = 1d * tester.calls.get () / ( testTime / 1000 );
 		log.info ( "Calls: {}, Actual Rate: {} call/sec", tester.calls.get (), actualRate );
-		Assert.assertTrue ( "Rate was not limited!", actualRate <= rate * 1.30 );		
+		assertThat ( actualRate )
+			.as ( "Actual rate (should be limited)" )
+			.isLessThanOrEqualTo ( rate * 1.30 );
 		
 		double failRate = 1d * statsExecutor.getFailedCalls () / statsExecutor.getTotalCalls ();
 		log.info ( "Calls: {}, fail rate: {} %", statsExecutor.getTotalCalls (), failRate * 100 );
-		Assert.assertTrue ( "Total calls wrong!", statsExecutor.getTotalCalls () > 0 );
-		Assert.assertTrue ( "Failed Calls wrong!", Math.abs ( failRate - StatsExecutorTest.FAIL_RATE ) < 0.25 );
+		assertThat ( statsExecutor.getTotalCalls () )
+			.as ( "Total calls" )
+			.isPositive ();
+		assertThat ( failRate )
+			.as ( "Failed calls rate" )
+			.isCloseTo ( StatsExecutorTest.FAIL_RATE, byLessThan ( 0.25 ) );
 	}
 }

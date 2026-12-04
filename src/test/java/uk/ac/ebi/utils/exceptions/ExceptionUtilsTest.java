@@ -1,17 +1,14 @@
 package uk.ac.ebi.utils.exceptions;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static uk.ac.ebi.utils.exceptions.ExceptionUtils.getSignificantException;
 import static uk.ac.ebi.utils.exceptions.ExceptionUtils.getSignificantMessage;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * TODO: comment me!
@@ -29,7 +26,9 @@ public class ExceptionUtilsTest
 			RuntimeException.class, "A test exception with param having value: %.1f param", 10.5 
 		);
 		
-		Assert.assertTrue ( "Unexpected message!", ex.getMessage ().contains ( "10.5 param" ) );
+		assertThat ( ex )
+			.as ( "Built exception" )
+			.hasMessageContaining ( "10.5 param" );
 	}
 
 	@Test
@@ -41,8 +40,10 @@ public class ExceptionUtilsTest
 			10.5 
 		);
 		
-		Assert.assertTrue ( "Unexpected message!", ex.getMessage ().contains ( "10.5 param" ) );
-		Assert.assertTrue ( "Unexpected cause!", ex.getCause () instanceof IOException );
+		assertThat ( ex )
+			.as ( "Built exception" )
+			.hasMessageContaining ( "10.5 param" )
+			.hasCauseInstanceOf ( IOException.class );
 	}
 
 	@Test
@@ -55,25 +56,32 @@ public class ExceptionUtilsTest
 			originalEx.getMessage ()
 		);
 		
-		Assert.assertTrue ( "Unexpected message (wrapper)!", ex.getMessage ().contains ( "A wrapped I/O exception" ) );
-		Assert.assertTrue ( "Unexpected message (original)!", ex.getMessage ().contains ( originalEx.getMessage () ) );
-		Assert.assertEquals ( "Unexpected cause!", originalEx, ex.getCause () );
+		assertThat ( ex )
+			.as ( "Built wrapper exception" )
+			.hasMessageContainingAll ( "A wrapped I/O exception", originalEx.getMessage () );
+		assertThat ( ex.getCause () )
+			.as ( "Wrapper exception's cause" )
+			.isSameAs ( originalEx );
 	}
 	
 	
 	
-	@Test ( expected = Exception.class )
-	public void testThrowEx () throws Exception
+	@Test
+	public void testThrowEx ()
 	{
-		ExceptionUtils.throwEx ( Exception.class, "Test Exception" );
+		assertThatExceptionOfType ( Exception.class )
+			.as ( "Exception from throwEx()" )
+			.isThrownBy ( () -> ExceptionUtils.throwEx ( Exception.class, "Test Exception" ) );
 	}
 
-	@Test ( expected = RuntimeException.class )
+	@Test
 	public void testThrowExUnchecked ()
 	{
-		ExceptionUtils.throwEx ( 
-			RuntimeException.class, new IOException (), "Test Exception with %s param", "foo" 
-		);
+		assertThatExceptionOfType ( RuntimeException.class )
+			.as ( "Exception from throwEx()" )
+			.isThrownBy ( () -> ExceptionUtils.throwEx ( 
+				RuntimeException.class, new IOException (), "Test Exception with %s param", "foo" 
+			));
 	}
 	
 	@Test
@@ -85,8 +93,12 @@ public class ExceptionUtilsTest
 			ex, msgTpl, ex.getMessage ()
 		);
 		
-		assertNotNull ( "Cause is null!", parentEx.getCause () );
-		assertEquals ( "Wrong parent's messsage!", String.format ( msgTpl, ex.getMessage () ), parentEx.getMessage () );
+		assertThat ( parentEx.getCause () )
+			.as ( "Parent exception's cause" )
+			.isNotNull ();
+		assertThat ( parentEx )
+			.as ( "Parent exception" )
+			.hasMessage ( msgTpl, ex.getMessage () );
 	}
 	
 	@Test
@@ -97,11 +109,17 @@ public class ExceptionUtilsTest
 		var ex2 = new Exception ( null, ex1 );
 		var ex3 = new Exception ( null, ex2 );
 		
-		assertEquals ( "Wrong ex fetched by testGetSignificantException()", ex1, getSignificantException ( ex3 ) );
-		assertEquals ( "Wrong message fetched by testGetSignificantException()", msg, getSignificantMessage ( ex3 ) );
+		assertThat ( getSignificantException ( ex3 ) )
+			.as ( "getSignificantException() result" )
+			.isSameAs ( ex1 );
+		assertThat ( getSignificantMessage ( ex3 ) )
+			.as ( "getSignificantMessage() result" )
+			.isEqualTo ( msg );
 		
 		var exNull = new Exception ( null, new Exception ( (String) null ) );
-		assertNull ( "getSignificantException() for null didn't work!", getSignificantException ( exNull ) );
+		assertThat ( getSignificantException ( exNull ) )
+			.as ( "getSignificantException() for exceptions without messages" )
+			.isNull ();
 	}
 	
 	@Test
@@ -110,9 +128,13 @@ public class ExceptionUtilsTest
 		var cause = new Exception ( "some weird error" );
 	
 		var ex = ExceptionUtils.buildEx ( RuntimeException.class, cause, "Something happened down here: $cause." );
-		assertTrue ( "$cause not replaced!", ex.getMessage ().contains ( "here: " + cause.getMessage () + "." ) );
+		assertThat ( ex )
+			.as ( "Exception with $cause in the message" )
+			.hasMessageContaining ( "here: " + cause.getMessage () + "." );
 
 		ex = ExceptionUtils.buildEx ( RuntimeException.class, cause, "Something happened down here: ${cause}" );
-		assertTrue ( "${cause} not replaced!", ex.getMessage ().endsWith ( "here: " + cause.getMessage () ) );
+		assertThat ( ex )
+			.as ( "Exception with ${cause} in the message" )
+			.hasMessageEndingWith ( "here: " + cause.getMessage () );
 	}
 }

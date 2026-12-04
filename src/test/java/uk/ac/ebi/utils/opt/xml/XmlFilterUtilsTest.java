@@ -1,7 +1,6 @@
 package uk.ac.ebi.utils.opt.xml;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,7 +8,7 @@ import java.io.StringReader;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.input.ReaderInputStream;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -40,24 +39,27 @@ public class XmlFilterUtilsTest
 		
 		log.info ( "Resulting XML fragment:\n{}", outs );
 		
-		assertTrue ( "Wrong result for self-closing tag!", outs.startsWith ( "<Abstract/>\n" ) );
-		assertTrue ( "Wrong result!", outs.contains ( "<ArticleTitle><![CDATA[test]]></ArticleTitle>\n" ) );
+		assertThat ( outs )
+			.as ( "Wrapped XML, self-closing tag" )
+			.startsWith ( "<Abstract/>\n" );
+		assertThat ( outs )
+			.as ( "Wrapped XML" )
+			.contains ( "<ArticleTitle><![CDATA[test]]></ArticleTitle>\n" );
 		
-		assertTrue ( "Wrong result for self-closing tag + attrib!", outs.contains ( "<Abstract id = '1' />\n" ) );
-		assertTrue (
-			"Wrong result for tag + attrib!", 
-			outs.contains ( "<ArticleTitle id = '2'><![CDATA[test1]]></ArticleTitle>\n" ) 
-		);		
+		assertThat ( outs )
+			.as ( "Wrapped XML, self-closing tag + attrib" )
+			.contains ( "<Abstract id = '1' />\n" );
+		assertThat ( outs )
+			.as ( "Wrapped XML, tag + attrib" )
+			.contains ( "<ArticleTitle id = '2'><![CDATA[test1]]></ArticleTitle>\n" );
 
 		// Tricky case with '/' inside the attrib value
-		assertTrue (
-			"Wrong result for tag + attrib + '/'!", 
-			outs.contains ( "<Abstract foo = '/3' ><![CDATA[test2]]></Abstract>\n" ) 
-		);		
-		assertTrue (
-			"Wrong result for self-closing tag + attrib + '/'!", 
-			outs.contains ( "<Abstract foo = '/4' />\n" ) 
-		);
+		assertThat ( outs )
+			.as ( "Wrapped XML, tag + attrib + '/'" )
+			.contains ( "<Abstract foo = '/3' ><![CDATA[test2]]></Abstract>\n" );
+		assertThat ( outs )
+			.as ( "Wrapped XML, self-closing tag + attrib + '/'" )
+			.contains ( "<Abstract foo = '/4' />\n" );
 	}
 	
 	/**
@@ -78,13 +80,10 @@ public class XmlFilterUtilsTest
 		String outs = IOUtils.toString ( xmlw, "UTF-8" );
 		log.info ( "Resulting XML fragment:\n{}", outs );
 		
-		assertTrue (
-			"Wrong result for <Citation> inner tag!", 
-			outs.contains ( "<Citation><![CDATA[test2]]></Citation>\n" )
-		);
-
-		assertFalse ( "<CitationSet> was wrapped!", outs.contains ( "<CitationSet><![CDATA[" ) );
-		assertFalse ( "<CitationSet> was wrapped!", outs.contains ( "]]></CitationSet>" ) );
+		assertThat ( outs )
+			.as ( "Wrapped XML, <Citation> inner tag (<CitationSet> shouldn't be wrapped)" )
+			.contains ( "<Citation><![CDATA[test2]]></Citation>\n" )
+			.doesNotContain ( "<CitationSet><![CDATA[", "]]></CitationSet>" );
 
 		xml = 
 			"<CitationSet n = '1'>\n" + 
@@ -96,14 +95,9 @@ public class XmlFilterUtilsTest
 		outs = IOUtils.toString ( xmlw, "UTF-8" );
 		log.info ( "Another XML fragment:\n{}", outs );
 		
-		assertTrue (
-			"Wrong result for <Citation> inner tag with attributes!", 
-			outs.contains ( "<Citation  i=\"true\"><![CDATA[]]></Citation>\n" )
-		);
-
-		assertFalse ( 
-			"<CitationSet> with attribute was wrapped!",
-			outs.contains ( "<CitationSet n = '1'><![CDATA[" )
-		);
+		assertThat ( outs )
+			.as ( "Wrapped XML, <Citation> inner tag with attributes (<CitationSet> shouldn't be wrapped)" )
+			.contains ( "<Citation  i=\"true\"><![CDATA[]]></Citation>\n" )
+			.doesNotContain ( "<CitationSet n = '1'><![CDATA[" );
 	}	
 }

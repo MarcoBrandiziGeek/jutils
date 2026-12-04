@@ -1,16 +1,15 @@
 package uk.ac.ebi.utils.streams;
 
-import static java.lang.String.format;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.withinPercentage;
 
 import java.util.Arrays;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -110,7 +109,7 @@ public class StreamUtilsTest
 	 * split correctly from uneven underlining splittings.
 	 * 
 	 */
-	@Test ( expected = AssertionError.class )
+	@Test
 	@SuppressWarnings ( "unchecked" )
 	public void testTupleStreamParallelUnven ()
 	{		
@@ -127,10 +126,12 @@ public class StreamUtilsTest
 			new String [] { "D", "R", "3" }
 		};
 		
-		verifyStreamOfStringArrays ( 
-			StreamUtils.tupleStream ( true, streams ),
-			expResults
-		);
+		assertThatExceptionOfType ( AssertionError.class )
+			.as ( "Verification of uneven parallel tuples (expected to fail)" )
+			.isThrownBy ( () -> verifyStreamOfStringArrays ( 
+				StreamUtils.tupleStream ( true, streams ),
+				expResults
+			));
 	}
 	
 	
@@ -141,7 +142,9 @@ public class StreamUtilsTest
 			.toArray ();
 		
 		log.info ( "Results:\n{}\n", Arrays.deepToString ( results ) );
-		Assert.assertTrue ( "unexpected resulting array!", Arrays.deepEquals ( results, expectedResults ) );
+		assertThat ( results )
+			.as ( "Resulting tuples" )
+			.containsExactly ( (Object[]) expectedResults );
 	}
 	
 	@Test
@@ -154,13 +157,17 @@ public class StreamUtilsTest
 		testStrm = StreamUtils.sampleStream ( testStrm, testSampleSize, testSize );
 		
 		var actualSize = testStrm.map ( i -> {
-			assertTrue ( format ( "The sample stream has an invalid value: %d!", i ), i >= 0 && i < testSize );
+			assertThat ( i )
+				.as ( "Sample stream value" )
+				.isGreaterThanOrEqualTo ( 0 )
+				.isLessThan ( testSize );
 			return i;
 		})
 		.parallel ()
 		.count ();
 				
-		var error = 20d / 100;
-		assertEquals ( "The sample size is unexpected", testSampleSize, actualSize, error * testSampleSize );
+		assertThat ( actualSize )
+			.as ( "Sample size" )
+			.isCloseTo ( (long) testSampleSize, withinPercentage ( 20 ) );
 	}
 }

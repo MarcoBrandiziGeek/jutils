@@ -1,7 +1,8 @@
 package uk.ac.ebi.utils.runcontrol;
 
-import org.junit.Assert;
-import org.junit.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -34,7 +35,9 @@ public class RateLimitedExecutorTest
 		
 		double actualRate = 1d * tester.calls.get () / ( testTime / 1000d );
 		log.info ( "Calls: {}, Actual Rate: {} call/sec", tester.calls.get (), actualRate );
-		Assert.assertTrue ( "Rate was not limited!", actualRate <= rate * 1.05 );
+		assertThat ( actualRate )
+			.as ( "Actual rate (should be limited)" )
+			.isLessThanOrEqualTo ( rate * 1.05 );
 	}
 	
 	@Test
@@ -70,6 +73,8 @@ public class RateLimitedExecutorTest
 		log.info ( "Calls: {}, Actual Rate: {} call/sec", tester.calls.get (), actualRate );
 
 		// Rather imprecise when running for low time 
-		Assert.assertTrue ( "Multi-thread rate was not limited!", actualRate <= rate * 1.30 );
+		assertThat ( actualRate )
+			.as ( "Multi-thread actual rate (should be limited)" )
+			.isLessThanOrEqualTo ( rate * 1.30 );
 	}
 }

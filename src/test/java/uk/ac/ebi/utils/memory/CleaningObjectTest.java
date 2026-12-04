@@ -1,7 +1,7 @@
 package uk.ac.ebi.utils.memory;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -30,7 +30,7 @@ public class CleaningObjectTest
 		}
 	}
 	
-	@Test @Ignore ( "To be completed" )
+	@Test @Disabled ( "To be completed" )
 	public void testBasics ()
 	{
 		@SuppressWarnings ( { "resource" } )

@@ -1,13 +1,14 @@
 package uk.ac.ebi.utils.opt.io;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.input.ReaderInputStream;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author brandizi
@@ -39,7 +40,7 @@ public class Unix4jUtilsTest
 	public void testSubstitutionIn () throws IOException
 	{
 		String outStr = getReplacement ( "just a test string", "test", "fancy" );
-		Assert.assertEquals ( "Wrong sed result!", "just a fancy string", outStr );
+		assertThat ( outStr ).as ( "sed result" ).isEqualTo ( "just a fancy string" );
 	}
 
 	@Test
@@ -47,7 +48,7 @@ public class Unix4jUtilsTest
 	{
 		String outStr = getReplacement ( "just a test string", "(test|string)", "'$1'" );
 		// 'g' is disabled, only the first is replaced
-		Assert.assertEquals ( "Wrong sed result!",  "just a 'test' string", outStr );
+		assertThat ( outStr ).as ( "sed result" ).isEqualTo ( "just a 'test' string" );
 	}
 	
 	
@@ -55,14 +56,14 @@ public class Unix4jUtilsTest
 	public void testSedScriptIn () throws IOException
 	{
 		String outStr = runSedScript ( "just a test string", "s/(test|string)/'$1'/g" );
-		Assert.assertEquals ( "Wrong sed result!",  "just a 'test' 'string'", outStr );
+		assertThat ( outStr ).as ( "sed result" ).isEqualTo ( "just a 'test' 'string'" );
 	}
 	
 	@Test
 	public void testMultiLine () throws IOException
 	{
 		String outStr = runSedScript ( "just a test string\nAnother string", "s/(test|string)/'$1'/g" );
-		Assert.assertEquals ( "Wrong sed result!",  "just a 'test' 'string'\nAnother 'string'", outStr );
+		assertThat ( outStr ).as ( "sed result" ).isEqualTo ( "just a 'test' 'string'\nAnother 'string'" );
 	}
 	
 }

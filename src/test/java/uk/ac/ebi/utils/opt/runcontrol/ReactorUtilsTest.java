@@ -1,6 +1,6 @@
 package uk.ac.ebi.utils.opt.runcontrol;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Comparator;
 import java.util.HashSet;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.reactivestreams.Publisher;
 
 import reactor.core.publisher.Flux;
@@ -49,7 +49,9 @@ public class ReactorUtilsTest
 		.collect ( Collectors.toSet () )
 		.block ();
 		
-		assertEquals ( "Result is wrong!", Set.of ( 2, 5, 8 ), maxes );
+		assertThat ( maxes )
+			.as ( "Batch maxes" )
+			.containsExactlyInAnyOrder ( 2, 5, 8 );
 	}
 	
 	@Test
@@ -68,7 +70,9 @@ public class ReactorUtilsTest
 		);
 		
 		// Usual Gauss formula for Sum (1..n)
-		assertEquals ( "Result isn't as expected!", max * (max - 1) / 2, sum.get () );
+		assertThat ( sum.get () )
+			.as ( "Sum of processed batches" )
+			.isEqualTo ( max * (max - 1) / 2 );
 	}
 	
 	
@@ -88,7 +92,9 @@ public class ReactorUtilsTest
 			.flatMap ( page -> page.chars ().mapToObj ( c -> (char) c ) )
 			.collect ( Collectors.toList () );
 		
-		assertEquals ( "Result isn't as expected!", expectedChars, chars );
+		assertThat ( chars )
+			.as ( "pagedFlux() result" )
+			.containsExactlyElementsOf ( expectedChars );
 	}
 	
 
@@ -118,7 +124,9 @@ public class ReactorUtilsTest
 			.mapToObj ( elementProvider )
 			.collect ( Collectors.toList () );
 		
-		assertEquals ( "Result isn't as expected!", expected, result );
+		assertThat ( result )
+			.as ( "Offset-based pagedFlux() result" )
+			.containsExactlyElementsOf ( expected );
 	}
 	
 	
@@ -142,6 +150,8 @@ public class ReactorUtilsTest
 			.mapToObj ( Integer::valueOf )
 			.collect ( Collectors.toList () );
 		
-		assertEquals ( "Result isn't as expected!", expected, result );
+		assertThat ( result )
+			.as ( "Offset-based pagedFlux() result, with page provider" )
+			.containsExactlyElementsOf ( expected );
 	}
 }

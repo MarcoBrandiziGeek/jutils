@@ -1,10 +1,12 @@
 package uk.ac.ebi.utils.runcontrol;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.byLessThan;
+
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.commons.lang3.RandomUtils;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -64,10 +66,12 @@ public class StatsExecutorTest
 		log.info ( "Calls: {}, fail rate: {} %", executor.getLastTotalCalls (), failRate * 100 );
 		log.info ( "Expected Calls: {}", expectedCalls );
 		
-		Assert.assertTrue ( "Total calls wrong!", 
-			Math.abs ( executor.getLastTotalCalls () / expectedCalls - 1 ) < 0.2 
-		);
-		Assert.assertTrue ( "Failed Calls wrong!", Math.abs ( failRate - FAIL_RATE ) < 0.1 );
+		assertThat ( executor.getLastTotalCalls () / expectedCalls )
+			.as ( "Total calls / expected calls ratio" )
+			.isCloseTo ( 1d, byLessThan ( 0.2 ) );
+		assertThat ( failRate )
+			.as ( "Failed calls rate" )
+			.isCloseTo ( FAIL_RATE, byLessThan ( 0.1 ) );
 	}
 	
 	@Test
@@ -109,9 +113,11 @@ public class StatsExecutorTest
 		log.info ( "Expected Calls: {}", expectedCalls );
 		
 		// Keep this delta high, CI environments are often busy and erratic
-		Assert.assertTrue ( "Multi-thread Total calls wrong!", 
-			Math.abs ( executor.getLastTotalCalls () / expectedCalls - 1 ) < 0.35 
-		);
-		Assert.assertTrue ( "Multi-thread failed calls wrong!", Math.abs ( failRate - FAIL_RATE ) < 0.1 );
+		assertThat ( executor.getLastTotalCalls () / expectedCalls )
+			.as ( "Multi-thread total calls / expected calls ratio" )
+			.isCloseTo ( 1d, byLessThan ( 0.35 ) );
+		assertThat ( failRate )
+			.as ( "Multi-thread failed calls rate" )
+			.isCloseTo ( FAIL_RATE, byLessThan ( 0.1 ) );
 	}	
 }

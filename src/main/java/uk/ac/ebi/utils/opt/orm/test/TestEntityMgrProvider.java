@@ -3,24 +3,26 @@ package uk.ac.ebi.utils.opt.orm.test;
 import javax.persistence.EntityManager;
 import javax.persistence.EntityManagerFactory;
 
-import org.junit.Rule;
-import org.junit.rules.ExternalResource;
+import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.BeforeEachCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 
 /**
- * A JPA {@link EntityManager} provider to be used in test classes as {@link Rule} 
- * (please see JUnit documentation for details). Before starting a test method in the test class using an instance
- * of this provider, the EM will be initialised and it will be closed after the test is run (so, there will be 
- * one instantiation per test method). The class is supposed to be instantiated with some EM factory.
- * 
+ * A JPA {@link EntityManager} provider to be used in test classes as a JUnit Jupiter extension, registered via
+ * {@link RegisterExtension} (please see JUnit documentation for details). Before starting a test method in the test
+ * class using an instance of this provider, the EM will be initialised and it will be closed after the test is run
+ * (so, there will be one instantiation per test method). The class is supposed to be instantiated with some EM factory.
+ *
  * <h2>Typical Usage</h2>
- * 
+ *
  * <pre>
  * public class ExampleTest
  * {
- *   {@literal @}Rule
- *   public TestEntityMgrProvider emProvider = new TestEntityMgrProvider ( &lt;your EntityManagerFactory here&gt; );
- *   
+ *   {@literal @}RegisterExtension
+ *   TestEntityMgrProvider emProvider = new TestEntityMgrProvider ( &lt;your EntityManagerFactory here&gt; );
+ *
  *   {@literal @}Test
  *   public void testMethod () {
  *     EntityManager em = emProvider.getEntityManager ();
@@ -33,11 +35,11 @@ import org.junit.rules.ExternalResource;
  * @author Marco Brandizi
  *
  */
-public class TestEntityMgrProvider extends ExternalResource
+public class TestEntityMgrProvider implements BeforeEachCallback, AfterEachCallback
 {
 	private final EntityManagerFactory emf;
 	private EntityManager entityManager;
-	
+
 	/**
 	 * Pass me a factory that I can use to create entity managers.
 	 */
@@ -48,42 +50,48 @@ public class TestEntityMgrProvider extends ExternalResource
 	}
 
 	/**
-	 * The last EM created by {@link #newEntityManager()}. This is created by {@link #before()} and disposed by {@link #after()}.
+	 * The last EM created by {@link #newEntityManager()}. This is created by {@link #beforeEach(ExtensionContext)}
+	 * and disposed by {@link #afterEach(ExtensionContext)}.
 	 */
 	public EntityManager getEntityManager () {
 		return entityManager;
 	}
 
 	/**
-	 * Uses the factor passed to constructor to create a new {@link EntityManager}, via {@link #newEntityManager()}, 
-	 * makes it available via {@link #getEntityManager()}. This is supposed to be done before each test method in a 
-	 * test class where an instance of this class is annotated with {@link Rule}.
-	 * 
+	 * Uses the factor passed to constructor to create a new {@link EntityManager}, via {@link #newEntityManager()},
+	 * makes it available via {@link #getEntityManager()}. This is called by JUnit before each test method in a
+	 * test class where an instance of this class is registered with {@link RegisterExtension}.
+	 *
 	 */
 	@Override
-	protected void before () throws Throwable {
+	public void beforeEach ( ExtensionContext context ) {
 		newEntityManager ();
 	}
 
 	/**
-	 * Shuts down (flushes, closes, etc) the entity manager created by {@link #before()}. This is supposed to be called 
-	 * by a test class via the {@link Rule} annotation. 
-	 * 
+	 * Shuts down (flushes, closes, etc) the entity manager created by {@link #beforeEach(ExtensionContext)}.
+	 * This is called by JUnit after each test method, in a test class that registers this extension via
+	 * {@link RegisterExtension}.
+	 *
 	 */
 	@Override
-	protected void after ()
-	{
-  	EntityManager em = getEntityManager ();
-    if ( em != null && em.isOpen() ) em.close();
+	public void afterEach ( ExtensionContext context ) {
+		closeEntityManager ();
 	}
 
 	/**
-	 * Disposes (via {@link #after()}) the previously created entity manager, if any, and creates a new entity manager, 
+	 * Disposes the previously created entity manager, if any, and creates a new entity manager,
 	 * using the factory passed to the constructor. The method is public and returns the newly-created EM, cause sometimes
 	 * you need to re-create a new EM in the middle of a test (eg, long tests that creates memory leaks).
-	 *  
+	 *
 	 */
 	public EntityManager newEntityManager () {
-		after(); return entityManager = emf.createEntityManager ();
+		closeEntityManager (); return entityManager = emf.createEntityManager ();
+	}
+
+	private void closeEntityManager ()
+	{
+  	EntityManager em = getEntityManager ();
+    if ( em != null && em.isOpen() ) em.close();
 	}
 }

@@ -1,9 +1,10 @@
 package uk.ac.ebi.utils.opt.io;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.io.IOException;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * TODO: comment me!
@@ -18,24 +19,23 @@ public class IOUtilsTest
 	public void testReadResource () throws IOException
 	{
 		String result = IOUtils.readResource ( "log4j2-test.yaml" );
-		Assert.assertTrue ( "readResource( path ) error!", result.contains ( "Configuration:" ) );
+		assertThat ( result ).as ( "readResource( path ) result" ).contains ( "Configuration:" );
 	}
 
 	@Test
 	public void testReadResourceWithClass () throws IOException
 	{
 		String result = IOUtils.readResource ( IOUtilsTest.class, "log4j2-test.yaml" );
-		Assert.assertTrue ( "readResource( class, path ) error!", result.contains ( "Configuration:" ) );
+		assertThat ( result ).as ( "readResource( class, path ) result" ).contains ( "Configuration:" );
 	}
 
 	
 	@Test
 	public void testGetMD5FromString ()
 	{
-		Assert.assertEquals ( 
-			"getMD5() doesn't work!", 
-			"65a8e27d8879283831b664bd8b7f0ad4", IOUtils.getMD5 ( "Hello, World!" ) 
-		);
+		assertThat ( IOUtils.getMD5 ( "Hello, World!" ) )
+			.as ( "getMD5() result" )
+			.isEqualTo ( "65a8e27d8879283831b664bd8b7f0ad4" );
 	}
 	
 }

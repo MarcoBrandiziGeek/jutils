@@ -1,7 +1,8 @@
 package uk.ac.ebi.utils.runcontrol;
 
-import org.junit.Assert;
-import org.junit.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -46,6 +47,8 @@ public class DynamicRateExecutorTest
 		
 		double actualRate = 1d * tester.calls.get () / ( testTime / 1000d );
 		log.info ( "Calls: {}, Actual Rate: {} call/sec", tester.calls.get (), actualRate );
-		Assert.assertTrue ( "Rate was not limited correctly!", actualRate <= ( ( rate + rate / 2 ) / 2 ) * 1.05 );
+		assertThat ( actualRate )
+			.as ( "Actual rate (should be limited)" )
+			.isLessThanOrEqualTo ( ( ( rate + rate / 2 ) / 2 ) * 1.05 );
 	}
 }

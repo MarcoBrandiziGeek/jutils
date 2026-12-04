@@ -1,9 +1,9 @@
 package uk.ac.ebi.utils.runcontrol;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -39,7 +39,7 @@ public class MultipleAttemptsExecutorTest
 			}
 		});
 		
-		assertEquals ( "Run count is wrong!", 1, runCt );
+		assertThat ( runCt ).as ( "Run count" ).isEqualTo ( 1 );
 	}
 	
 	/**
@@ -62,7 +62,7 @@ public class MultipleAttemptsExecutorTest
 			}
 		});
 
-		assertEquals ( "Run count is wrong!", 3, runCt );
+		assertThat ( runCt ).as ( "Run count" ).isEqualTo ( 3 );
 	}
 
 	/**
@@ -75,17 +75,15 @@ public class MultipleAttemptsExecutorTest
 			2, 0, 1000, RuntimeException.class 
 		);
 
-		Assert.assertThrows ( 
-			"Expected exception not thrown!",
-			IllegalStateException.class,
-			() -> executor.execute ( new Runnable() 
+		assertThatExceptionOfType ( IllegalStateException.class )
+			.as ( "Exception from the executor after the last attempt" )
+			.isThrownBy ( () -> executor.execute ( new Runnable() 
 			{
 				@Override
 				public void run () {
 					throw new IllegalStateException ( "On-purpose exception #" + (++runCt) );
 				}
-			})
-		);
+			}));
 	}
 
 }

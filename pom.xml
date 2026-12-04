@@ -33,12 +33,27 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <log4j.version>2.25.4</log4j.version>
    	<spring.version>7.1.0</spring.version>
+   	<junit.version>6.1.3</junit.version>
+   	<assertj.version>3.27.7</assertj.version>
   </properties>
 
   <scm>
   	<developerConnection>scm:git:https://github.com/marco-brandizi/jutils.git</developerConnection>
     <tag>HEAD</tag>
   </scm>   
+  
+	<dependencyManagement>
+		<dependencies>
+			<!-- Aligns all the JUnit 6 artifacts (Jupiter, Platform) -->
+			<dependency>
+				<groupId>org.junit</groupId>
+				<artifactId>junit-bom</artifactId>
+				<version>${junit.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
   
 	<dependencies>
 	
@@ -66,12 +81,6 @@
 		  <version>1.15.0</version>
 		</dependency>		
 
-	  <dependency>
-	    <groupId>junit</groupId>
-	    <artifactId>junit</artifactId>
-	    <version>4.13.2</version>
-	  </dependency>
-	  		
 		<!-- Little nice utility that improves exception handling --> 
 		<dependency>
 		  <groupId>com.machinezoo.noexception</groupId>
@@ -81,6 +90,19 @@
 
 		
 		<!-- TEST -->
+
+		<dependency>
+		  <groupId>org.junit.jupiter</groupId>
+		  <artifactId>junit-jupiter</artifactId>
+		  <scope>test</scope>
+		</dependency>
+
+		<dependency>
+		  <groupId>org.assertj</groupId>
+		  <artifactId>assertj-core</artifactId>
+		  <version>${assertj.version}</version>
+		  <scope>test</scope>
+		</dependency>
 
 		<!-- The log4j concrete implementation, used for tests only, clients choose their own -->
 		<dependency>
@@ -113,14 +135,6 @@
 		  <scope>test</scope>
 		</dependency>
 		
-		<!-- Helpers to do things like capturing System.out -->
-		<dependency>
-		  <groupId>com.github.stefanbirkner</groupId>
-		  <artifactId>system-rules</artifactId>
-		  <version>1.19.0</version>
-		  <scope>test</scope>
-		</dependency>
-		
 		<!-- 
 			OPTIONAL dependencies. These are not so general, so we don't force jutils's clients to
 			drag too much stuff with them. You need to declare these dependencies in your project in order
@@ -131,13 +145,32 @@
 			
 			If a jutils package make use of any optional dependency, it has the prefix 
 			uk.ac.ebi.utils.opt.* Moreover, usually the dependency's artifactId is reused as base name 
-			for the jutils package.
+			for the jutils package (eg, `...opt.junit`, `...opt.spring`).
 			
 			The above rules should make it easy to match jutils dependencies with optional 3rd-party dependencies
 			they rely upon when used.
 
 		-->
 		
+		<!-- Required by:
+			uk.ac.ebi.utils.opt.test.junit
+			uk.ac.ebi.utils.opt.orm.test
+		-->
+		<dependency>
+		  <groupId>org.junit.jupiter</groupId>
+		  <artifactId>junit-jupiter-api</artifactId>
+		  <optional>true</optional>
+		</dependency>
+
+		<!-- Required by:
+			uk.ac.ebi.utils.opt.test.junit
+		-->
+		<dependency>
+		  <groupId>org.junit.platform</groupId>
+		  <artifactId>junit-platform-launcher</artifactId>
+		  <optional>true</optional>
+		</dependency>
+
 		<!-- Required by:
 			uk.ac.ebi.utils.opt.springweb
 		-->
@@ -279,11 +312,36 @@
 		    <artifactId>maven-surefire-plugin</artifactId>
 		    <version>3.6.1</version>
 		    <configuration>
+						<reportFormat>plain</reportFormat>
+						<consoleOutputReporter>
+							<!-- 
+								This is the normal surefire output. The rationale of the combination of this and
+								the settings below is that Maven reports stdout/stderror anyway and 
+								the tree reporter reports stack traces in case or failure/error. 
+							-->
+							<disable>false</disable>
+						</consoleOutputReporter>
+						<!-- This is a better report format, which shows a summary listing all methods and
+						     possible report stack frames -->
+						<statelessTestsetInfoReporter
+							implementation = "org.apache.maven.plugin.surefire.extensions.junit5.JUnit5StatelessTestsetInfoTreeReporter">
+							<printStacktraceOnError>true</printStacktraceOnError>
+							<printStacktraceOnFailure>true</printStacktraceOnFailure>
+							<printStdoutOnError>false</printStdoutOnError>
+							<printStdoutOnFailure>false</printStdoutOnFailure>
+							<printStdoutOnSuccess>false</printStdoutOnSuccess>
+							<printStderrOnError>false</printStderrOnError>
+							<printStderrOnFailure>false</printStderrOnFailure>
+							<printStderrOnSuccess>false</printStderrOnSuccess>						
+						</statelessTestsetInfoReporter>
 		      <properties>
 		        <property>
-		        	<!-- Prints out spaces and test name before/after every test method and automatically -->
+		        	<!-- 
+		        	  Prints out spaces and test name before/after every test method and automatically.
+		        	  Since Surefire 3.6.1, this accepts JUnit Platform's TestExecutionListener(s).
+		        	-->
 		          <name>listener</name>
-		          <value>uk.ac.ebi.utils.test.junit.TestOutputDecorator</value>
+		          <value>uk.ac.ebi.utils.opt.test.junit.TestOutputDecorator</value>
 		      	</property>
 		      </properties>
 					<environmentVariables>
@@ -291,6 +349,14 @@
 					</environmentVariables>
 		    	<forkCount>0.5C</forkCount>
 		    </configuration>
+				<dependencies>					
+					<!-- The tree reported dependency configured above -->
+					<dependency>
+						<groupId>me.fabriciorby</groupId>
+						<artifactId>maven-surefire-junit5-tree-reporter</artifactId>
+						<version>2.2.0</version>
+					</dependency>					
+				</dependencies>
 		  </plugin>
 		  
 		  <plugin>

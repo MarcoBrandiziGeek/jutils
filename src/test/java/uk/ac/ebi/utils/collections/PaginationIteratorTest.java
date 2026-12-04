@@ -1,14 +1,13 @@
 package uk.ac.ebi.utils.collections;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Iterator;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author Marco Brandizi
@@ -31,9 +30,16 @@ public class PaginationIteratorTest
 		
 		Integer i = 0;
 		while ( itr.hasNext () )
-			assertEquals ( "Wrong value returned by the pagination iterator!", i++, itr.next () );
+		{
+			assertThat ( itr.next () )
+				.as ( "Pagination iterator value #%d", i )
+				.isEqualTo ( i );
+			i++;
+		}
 	
-		assertEquals ( "Wrong end value after the iteration", npages * pgSize, (int) i );
+		assertThat ( i )
+			.as ( "End value after the iteration" )
+			.isEqualTo ( npages * pgSize );
 	}
 	
 	@Test
@@ -59,7 +65,9 @@ public class PaginationIteratorTest
 
 		var itr = new PaginationIterator<> ( pageItr, pageElemProvider );
 
-		assertFalse ( "Iterator with empty pager has an element!", itr.hasNext () );
+		assertThat ( itr )
+			.as ( "Iterator with empty pager" )
+			.isExhausted ();
 	}
 
 	
@@ -88,7 +96,9 @@ public class PaginationIteratorTest
 
 		var itr = new PaginationIterator<> ( pageItr, pageElemProvider );
 
-		assertFalse ( "Iterator with empty page has an element!", itr.hasNext () );
+		assertThat ( itr )
+			.as ( "Iterator with empty page" )
+			.isExhausted ();
 	}
 	
 	
@@ -106,9 +116,16 @@ public class PaginationIteratorTest
 		
 		Integer i = 0;
 		while ( itr.hasNext () )
-			assertEquals ( "Wrong value returned by the pagination iterator (with page selector)!", i++, itr.next () );
+		{
+			assertThat ( itr.next () )
+				.as ( "Pagination iterator value #%d (with page selector)", i )
+				.isEqualTo ( i );
+			i++;
+		}
 	
-		assertEquals ( "Wrong end value after the iteration (with page selector)", npages * pgSize, (int) i );
+		assertThat ( i )
+			.as ( "End value after the iteration (with page selector)" )
+			.isEqualTo ( npages * pgSize );
 	}
 	
 	@Test
@@ -129,13 +146,16 @@ public class PaginationIteratorTest
 		
 		Integer i = 0;
 		while ( itr.hasNext () )
-			assertEquals ( "Wrong value returned by the offsetBasedElementsIterator()!", 
-				elemProvider.apply ( i++ ), itr.next () 
-			);
+		{
+			assertThat ( itr.next () )
+				.as ( "offsetBasedElementsIterator() value #%d", i )
+				.isEqualTo ( elemProvider.apply ( i ) );
+			i++;
+		}
 			
-		assertEquals ( 
-			"Wrong end value after the offsetBasedElementsIterator() iteration", npages * pgSize, (int) i
-		);
+		assertThat ( i )
+			.as ( "End value after the offsetBasedElementsIterator() iteration" )
+			.isEqualTo ( npages * pgSize );
 	}
 		
 }

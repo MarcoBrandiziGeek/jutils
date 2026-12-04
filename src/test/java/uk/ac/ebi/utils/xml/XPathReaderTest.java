@@ -1,7 +1,8 @@
 package uk.ac.ebi.utils.xml;
 
-import org.junit.Assert;
-import org.junit.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
 
 /**
  *
@@ -23,8 +24,8 @@ public class XPathReaderTest
 		
 		XPathReader xr = new XPathReader ( xml );
 		
-		Assert.assertEquals ( "Wrong name fetched!", "John", xr.readString ( "/Person/name" ) );
-		Assert.assertEquals ( "Wrong age fetched!", (Integer) 28, (Integer) xr.readInt ( "/Person/age" ) );
-		Assert.assertEquals ( "Wrong id fetched!", (Integer) 123, (Integer) xr.readInt ( "/Person/@id" ) );
+		assertThat ( xr.readString ( "/Person/name" ) ).as ( "Fetched name" ).isEqualTo ( "John" );
+		assertThat ( xr.readInt ( "/Person/age" ) ).as ( "Fetched age" ).isEqualTo ( 28 );
+		assertThat ( xr.readInt ( "/Person/@id" ) ).as ( "Fetched id" ).isEqualTo ( 123 );
 	}
 }

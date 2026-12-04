@@ -43,16 +43,12 @@
 package uk.ac.ebi.utils.regex;
 
 import static java.lang.System.out;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.ArrayUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class RegExTest
 {
@@ -60,8 +56,8 @@ public class RegExTest
 	public void testBasics ()
 	{
 		RegEx re = new RegEx ( "foo.*", Pattern.CASE_INSENSITIVE  );
-		assertTrue ( "foo didn't match fool!", re.matches ( "fool" ) );
-		assertFalse ( "foo matched fox!", re.matches ( "fox" ) );
+		assertThat ( re.matches ( "fool" ) ).as ( "foo.* matches fool" ).isTrue ();
+		assertThat ( re.matches ( "fox" ) ).as ( "foo.* matches fox" ).isFalse ();
 	}
 	
 	@Test
@@ -71,22 +67,21 @@ public class RegExTest
 		String input = "First:Second";
 		String groups[] = re.groups ( input );
 		out.println ( "I have the groups: " + ArrayUtils.toString ( groups ) );
-		assertNotNull ( "Group matching returns null", groups );
-		assertEquals ( "Wrong no of returned groups!", 3, groups.length );
-		assertTrue ( "Wrong value #0 in returned groups!", input.equals ( groups [ 0 ] ) );
-		assertTrue ( "Wrong value #1 in returned groups!", "First".equals ( groups [ 1 ] ) );
-		assertTrue ( "Wrong value #2 in returned groups!", "Second".equals ( groups [ 2 ] ) );
+		assertThat ( groups )
+			.as ( "Matched groups" )
+			.isNotNull ()
+			.containsExactly ( input, "First", "Second" );
 	}
 	
 	@Test
 	public void testMatchesAny ()
 	{
-		assertTrue ( "Wrong result for matchesAny()!", 
-			RegEx.matchesAny ( 
-				"A test String", 
-				Pattern.compile ( "foo" ), 
-				Pattern.compile ( "^.*TEST.*$", Pattern.CASE_INSENSITIVE ) )
+		boolean result = RegEx.matchesAny ( 
+			"A test String", 
+			Pattern.compile ( "foo" ), 
+			Pattern.compile ( "^.*TEST.*$", Pattern.CASE_INSENSITIVE ) 
 		);
+		assertThat ( result ).as ( "matchesAny() result" ).isTrue ();
 	}
 	
 	@Test
@@ -96,18 +91,22 @@ public class RegExTest
 		var re = RegEx.of ( reStr );
 		var reCi = RegEx.of ( reStr, Pattern.CASE_INSENSITIVE );
 		
-		assertEquals ( "Simple RE hasn't been cached!", RegEx.of ( reStr ), re );
-		assertEquals ( "CI RE hasn't been cached!", 
-			RegEx.of ( reStr, Pattern.CASE_INSENSITIVE ), reCi
-		);
+		assertThat ( RegEx.of ( reStr ) )
+			.as ( "Simple RE from the cache" )
+			.isEqualTo ( re );
+		assertThat ( RegEx.of ( reStr, Pattern.CASE_INSENSITIVE ) )
+			.as ( "CI RE from the cache" )
+			.isEqualTo ( reCi );
 
-		assertNotEquals ( "Simple and CI REs are equals!", reCi, re );
+		assertThat ( re )
+			.as ( "Simple RE (should differ from the CI one)" )
+			.isNotEqualTo ( reCi );
 
-		assertTrue ( "RE doesn't match!", re.matches ( "Hello, World" ) );
-		assertFalse ( "RE shouldn't match!", re.matches ( "hello, world" ) );
+		assertThat ( re.matches ( "Hello, World" ) ).as ( "RE matches 'Hello, World'" ).isTrue ();
+		assertThat ( re.matches ( "hello, world" ) ).as ( "RE matches 'hello, world'" ).isFalse ();
 
-		assertTrue ( "CI RE doesn't match!", reCi.matches ( "Hello, World" ) );
-		assertTrue ( "CI RE doesn't match CI string!", reCi.matches ( "hello, world" ) );
+		assertThat ( reCi.matches ( "Hello, World" ) ).as ( "CI RE matches 'Hello, World'" ).isTrue ();
+		assertThat ( reCi.matches ( "hello, world" ) ).as ( "CI RE matches 'hello, world'" ).isTrue ();
 	}
 	
 }

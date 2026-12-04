@@ -1,15 +1,14 @@
 package uk.ac.ebi.utils.collections;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
 import org.apache.commons.lang3.mutable.MutableBoolean;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Functions;
 
@@ -35,35 +34,51 @@ public class OptionsMapTest
 	@Test
 	public void testBasics ()
 	{
-		assertEquals ( "Wrong size for OptionsMap!", REF_OPTS.size (), opts.size () );
-		assertTrue ( "Wrong opt.a!", opts.get ( "opt.str" ) instanceof String );
-		assertEquals ( "Wrong opt.int!", REF_OPTS.get ( "opt.int" ), opts.get ( "opt.int" ) );
+		assertThat ( opts )
+			.as ( "OptionsMap" )
+			.hasSameSizeAs ( REF_OPTS )
+			.containsEntry ( "opt.int", REF_OPTS.get ( "opt.int" ) );
+		assertThat ( opts.get ( "opt.str" ) )
+			.as ( "opt.str" )
+			.isInstanceOf ( String.class );
 	}
 
 	@Test
 	public void testGetNum ()
 	{
-		assertEquals ( "Wrong opt.int!", (Integer) REF_OPTS.get ( "opt.int" ), opts.getInt ( "opt.int" ) );
-		assertEquals ( "Wrong opt.dbl!", (Double) REF_OPTS.get ( "opt.dbl" ), opts.getDouble ( "opt.dbl" ) );
+		assertThat ( opts.getInt ( "opt.int" ) )
+			.as ( "opt.int" )
+			.isEqualTo ( REF_OPTS.get ( "opt.int" ) );
+		assertThat ( opts.getDouble ( "opt.dbl" ) )
+			.as ( "opt.dbl" )
+			.isEqualTo ( REF_OPTS.get ( "opt.dbl" ) );
 	}
 	
 	@Test
 	public void testGetDefaults ()
 	{
-		assertEquals ( "Wrong opt.int with default!", (Integer) REF_OPTS.get ( "opt.int" ), opts.getInt ( "opt.int", -1 ) );
-		assertEquals ( "Wrong default!", -1, (int) opts.getInt ( "opt.foo", -1 ) );
+		assertThat ( opts.getInt ( "opt.int", -1 ) )
+			.as ( "opt.int with default" )
+			.isEqualTo ( REF_OPTS.get ( "opt.int" ) );
+		assertThat ( opts.getInt ( "opt.foo", -1 ) )
+			.as ( "Default for missing option" )
+			.isEqualTo ( -1 );
 	}
 
 	@Test
 	public void testGetString ()
 	{
-		assertEquals ( "Wrong opt.str", (String) REF_OPTS.get ( "opt.str" ), opts.getString ( "opt.str" ) );
+		assertThat ( opts.getString ( "opt.str" ) )
+			.as ( "opt.str" )
+			.isEqualTo ( REF_OPTS.get ( "opt.str" ) );
 	}
 
-	@Test ( expected = ClassCastException.class )
+	@Test
 	public void testFailOnWrongType ()
 	{
-		opts.getString ( "opt.obj" );
+		assertThatExceptionOfType ( ClassCastException.class )
+			.as ( "getString() on a non-string option" )
+			.isThrownBy ( () -> opts.getString ( "opt.obj" ) );
 	}
 	
 	@Test
@@ -71,7 +86,9 @@ public class OptionsMapTest
 	{
 		// as-is conversion with facilitated type cast.
 		MutableBoolean obj = opts.getOpt ( "opt.obj" );
-		assertEquals ( "Wrong opt.obj as-is", (MutableBoolean) REF_OPTS.get ( "opt.obj" ), obj );
+		assertThat ( obj )
+			.as ( "opt.obj, as-is" )
+			.isEqualTo ( REF_OPTS.get ( "opt.obj" ) );
 
 		// Our own conversion
 		int [] v = new int [] { 1, 2 };
@@ -80,23 +97,33 @@ public class OptionsMapTest
 			String[] sa = s.split ( "," );
 			return new int [] { Integer.parseInt ( sa [ 0 ] ), Integer.parseInt ( sa [ 1 ] ) }; 
 		};
-		assertTrue ( "Wrong custom conversion", Arrays.equals ( v, opts.getOpt ( "opt.pair", converter ) ) );
+		int[] pair = opts.getOpt ( "opt.pair", converter );
+		assertThat ( pair )
+			.as ( "opt.pair, custom conversion" )
+			.containsExactly ( v );
 
 		// default
 		final var defaultVal = "foo value";
-		assertEquals ( "Wrong opt.obj conversion", defaultVal, opts.getOpt ( "opt.foo", defaultVal, Functions.identity () ) );
+		String fooVal = opts.getOpt ( "opt.foo", defaultVal, Functions.identity () );
+		assertThat ( fooVal )
+			.as ( "opt.foo, with default and conversion" )
+			.isEqualTo ( defaultVal );
 	}
 	
 	@Test
 	public void testCreateEmpty ()
 	{
 		var opts = OptionsMap.create ();
-		assertTrue ( "Empty options not empty!", opts.isEmpty () );
+		assertThat ( opts )
+			.as ( "New options" )
+			.isEmpty ();
 
 		String fooName = "fooOpt", fooValue = "fooValue";
 		
 		opts.put ( fooName, fooValue );
-		assertEquals ( "Entry not added!", 1, opts.size () );
-		assertEquals ( "Wrong option retrieved!", fooValue, opts.get ( fooName ) );
+		assertThat ( opts )
+			.as ( "Options after put()" )
+			.hasSize ( 1 )
+			.containsEntry ( fooName, fooValue );
 	}
 }

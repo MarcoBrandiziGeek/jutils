@@ -1,11 +1,11 @@
 package uk.ac.ebi.utils.threading;
 
 import static java.lang.System.out;
-import static junit.framework.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.apache.commons.lang3.RandomUtils;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 /**
  * Tests the {@link BatchService} with the {@link PoolSizeTuner}, to verify that it reaches the optimal pool size. 
@@ -65,7 +65,7 @@ public class BatchServiceParabolicTest
 		}
 	}
 
-	@Test @Ignore ( "Too time-consuming, normally disabled" )
+	@Test @Disabled ( "Too time-consuming, normally disabled" )
 	public void testOptimization ()
 	{
 		out.printf ( "a = %f, b = %f, c = %f\n", a, b, c );
@@ -91,7 +91,9 @@ public class BatchServiceParabolicTest
 		out.println ( "It got tuned to " + sz );
 		
 		float rsz = 1f * sz / nmin;
-		assertTrue ( "Optimisation failed!", rsz > 0.9 && rsz < 1.1 );
+		assertThat ( rsz )
+			.as ( "Tuned pool size / optimal size ratio" )
+			.isStrictlyBetween ( 0.9f, 1.1f );
 	}
 
 }
