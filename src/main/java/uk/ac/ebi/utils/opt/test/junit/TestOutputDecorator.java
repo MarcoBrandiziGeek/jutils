@@ -38,9 +38,10 @@ import org.junit.platform.launcher.TestIdentifier;
 ///
 /// **WARNING**: this uses Log4j, you need to enable the INFO level to see anything.
 ///
-/// **Date**: Jan 27, 2012
+/// **Date**: Jan 27, 2012, migrated to JUnit 6 in 2026
 ///
 /// @author brandizi
+/// 
 public class TestOutputDecorator implements TestExecutionListener, BeforeEachCallback, AfterEachCallback
 {
 	private Logger log = LogManager.getLogger ( this.getClass () );
