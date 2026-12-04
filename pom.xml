@@ -115,12 +115,13 @@
 		<!-- 
 		  Needed by log4j-core for the YAML configuration (log4j2-test.yaml). 
 		  You need the old Jackson 2 for YAML-config log4j 2.x, the migration to Jackson 3
-		  has happened in log4j 3.x only.
+		  has happened in log4j 3.x only. Jackson 3 has changed namespace into 
+			tools.jackson.*
 		-->
 		<dependency>
 		  <groupId>com.fasterxml.jackson.dataformat</groupId>
 		  <artifactId>jackson-dataformat-yaml</artifactId>
-		  <version>2.21.2</version>
+		  <version>2.23.0</version>
 		  <scope>test</scope>
 		</dependency>
 
@@ -255,7 +256,7 @@
 		<dependency>
 			<groupId>tools.jackson.dataformat</groupId>
 			<artifactId>jackson-dataformat-yaml</artifactId>
-			<version>3.1.2</version>
+			<version>3.3.0</version>
 		</dependency>
 		
 		<!-- Required by 
