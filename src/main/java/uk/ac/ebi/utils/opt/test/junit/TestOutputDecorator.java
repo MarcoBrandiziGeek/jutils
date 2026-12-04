@@ -52,10 +52,9 @@ public class TestOutputDecorator implements TestExecutionListener, BeforeEachCal
 	/**
 	 * Common head/trail log reporter.
 	 */
-	private void decorateTestOutput ( String logFormat, String testName )
+	private void decorateTestOutput ( String testNameStr )
 	{
-		String msg = MessageFormat.format ( logFormat, testName );
-		log.info ( "     " + StringUtils.center ( msg, 110, "=-" ) );
+		log.info ( "|===== {}", testNameStr );
 	}
 
 	/**
@@ -65,6 +64,10 @@ public class TestOutputDecorator implements TestExecutionListener, BeforeEachCal
 		return methodName + "(" + className + ")";
 	}
 
+	/**
+	 * Extract class/method to pass to {@link #testName(String, String)}. Fallback to
+	 * {@link TestIdentifier#getDisplayName()}.
+	 */
 	private static String testName ( TestIdentifier testIdentifier )
 	{
 		TestSource src = testIdentifier.getSource ().orElse ( null );
@@ -73,6 +76,11 @@ public class TestOutputDecorator implements TestExecutionListener, BeforeEachCal
 		return testIdentifier.getDisplayName ();
 	}
 
+	/**
+	 * Extract class/method to pass to {@link #testName(String, String)}. Fallback to
+	 * {@link ExtensionContext#getDisplayName()}.
+	 * 
+	 */
 	private static String testName ( ExtensionContext context )
 	{
 		return context.getTestMethod ()
@@ -86,14 +94,14 @@ public class TestOutputDecorator implements TestExecutionListener, BeforeEachCal
 	public void executionStarted ( TestIdentifier testIdentifier )
 	{
 		if ( !testIdentifier.isTest () ) return;
-		decorateTestOutput ( " {0} ", testName ( testIdentifier ) );
+		decorateTestOutput ( testName ( testIdentifier ) );
 	}
 
 	@Override
 	public void executionFinished ( TestIdentifier testIdentifier, TestExecutionResult testExecutionResult )
 	{
 		if ( !testIdentifier.isTest () ) return;
-		decorateTestOutput ( " /end: {0} ", testName ( testIdentifier ) );
+		decorateTestOutput ( "/end: " + testName ( testIdentifier ) );
 	}
 
 	/**
@@ -102,7 +110,7 @@ public class TestOutputDecorator implements TestExecutionListener, BeforeEachCal
 	@Override
 	public void beforeEach ( ExtensionContext context )
 	{
-		decorateTestOutput ( " {0} ", testName ( context ) );
+		decorateTestOutput ( testName ( context ) );
 	}
 
 	/**
@@ -111,6 +119,6 @@ public class TestOutputDecorator implements TestExecutionListener, BeforeEachCal
 	@Override
 	public void afterEach ( ExtensionContext context )
 	{
-		decorateTestOutput ( " /end: {0} ", testName ( context ) );
+		decorateTestOutput ( "/end: " + testName ( context ) );
 	}
 }
