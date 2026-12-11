@@ -1,8 +1,10 @@
 package uk.ac.ebi.utils.collections;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.junit.jupiter.api.Test;
@@ -31,13 +33,18 @@ public class IteratorUtilsTest
 		{
 			assertThat ( itr.next () )
 				.as ( "Iterator value #%d", i1 )
-				.isEqualTo ( i1 );
-			i1++;
+				.isEqualTo ( i1++ );
 		}
 		
 		assertThat ( i1 )
 			.as ( "End value after the iteration" )
 			.isEqualTo ( n );
+
+		assertThatExceptionOfType ( NoSuchElementException.class )
+		.as ( "next() raises an exception after the first null from the supplier" )
+		.isThrownBy ( itr::next  )
+		.withMessageContaining ( "no more elements" );
+
 	}
 	
 	@Test

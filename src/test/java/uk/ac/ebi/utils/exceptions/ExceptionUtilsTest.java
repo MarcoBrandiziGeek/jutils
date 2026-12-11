@@ -11,8 +11,6 @@ import java.io.UncheckedIOException;
 import org.junit.jupiter.api.Test;
 
 /**
- * TODO: comment me!
- *
  * @author brandizi
  * <dl><dt>Date:</dt><dd>28 Aug 2018</dd></dl>
  *
@@ -65,7 +63,6 @@ public class ExceptionUtilsTest
 	}
 	
 	
-	
 	@Test
 	public void testThrowEx ()
 	{
@@ -73,6 +70,7 @@ public class ExceptionUtilsTest
 			.as ( "Exception from throwEx()" )
 			.isThrownBy ( () -> ExceptionUtils.throwEx ( Exception.class, "Test Exception" ) );
 	}
+
 
 	@Test
 	public void testThrowExUnchecked ()
@@ -84,6 +82,10 @@ public class ExceptionUtilsTest
 			));
 	}
 	
+
+	/// Tests a {@link NumberFormatException}, which doesn't accept a cause in its constructor.
+	/// The helper uses {@link Throwable#initCause(Throwable)} to set the cause of the generated
+	/// exception.
 	@Test
 	public void testBuildExCauseWithoutConstructor ()
 	{
@@ -101,6 +103,7 @@ public class ExceptionUtilsTest
 			.hasMessage ( msgTpl, ex.getMessage () );
 	}
 	
+
 	@Test
 	public void testGetSignificantException ()
 	{
@@ -122,6 +125,7 @@ public class ExceptionUtilsTest
 			.isNull ();
 	}
 	
+
 	@Test
 	public void testCauseMessageInjection ()
 	{

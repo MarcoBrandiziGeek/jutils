@@ -84,9 +84,6 @@ public class ObjectStoreTest
 	}
 
 
-
-
-
 	@Test
 	public void testRemove ()
 	{
@@ -113,38 +110,32 @@ public class ObjectStoreTest
 		// Addition
 		int sz = store.size ();
 		assertThat ( sz ).as ( "Store size" ).isEqualTo ( 3 );
-		out.println ( "OK, size is 3" );
 
 		// Removal
 		store.put ( "type1", 1, null );
 		sz = store.size ();
 		assertThat ( sz ).as ( "Store size after removal" ).isEqualTo ( 2 );
-		out.println ( "OK, size is 2 after removal" );
 
 		// Non existing entry
 		store.put ( "type1", 100, null );
 		sz = store.size ();
 		assertThat ( sz ).as ( "Store size after removal of non existing entry" ).isEqualTo ( 2 );
-		out.println ( "OK, size is still 2 after removal of non existing entry" );
 
 		// Non existing entry / 2
 		store.put ( "type11", 100, null );
 		sz = store.size ();
 		assertThat ( sz ).as ( "Store size after removal of non existing entry/2" ).isEqualTo ( 2 );
-		out.println ( "OK, size is still 2 after removal of non existing entry/2" );
 
 		// removal idempotency
 		store.put ( "type1", 1, null );
 		sz = store.size ();
 		assertThat ( sz ).as ( "Store size after re-removal" ).isEqualTo ( 2 );
-		out.println ( "OK, size is still 2 after re-removal" );
 
 		// Try to remove something from empty store
 		ObjectStore<Integer, Integer, String> store1 = new ObjectStore<Integer, Integer, String> ();
 		store1.put ( 1, 2, null );
 		sz = store1.size ();
 		assertThat ( sz ).as ( "Empty store size after removal" ).isEqualTo ( 0 );
-		out.println ( "OK, size is 0 after removal of an empty key" );
 	}
 
 

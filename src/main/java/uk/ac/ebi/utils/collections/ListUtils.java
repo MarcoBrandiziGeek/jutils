@@ -126,6 +126,13 @@ public class ListUtils
 	 * In other words, the result is such that:<br/>
 	 * {@code result [ headers[j] ] == row [j], for j in [0..min-len (headers, row) )}
 	 * 
+	 * For instance:
+	 * <pre>
+	 * String[] headers = new String [] { "name", "surname", "age", "height (cm)" };
+	 * Object[] row = new Object[] { "Mr", "Bean", 42, 170.2 };
+   * getRow ( headers, row ) => { "name": "Mr", "surname": "Bean", ...}
+	 * </pre>
+	 * 
 	 * @throws IllegalArgumentException if headers is null or empty, to prevent serious misses
 	 * from a table. If the row is null or empty, it returns an empty dictionary, since this
 	 * often happens for inputs like CSV.

@@ -16,7 +16,7 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
 /**
- * TODO: comment me!
+ * Tests for {@link TupleIterator}
  *
  * @author brandizi
  * <dl><dt>Date:</dt><dd>27 Jul 2017</dd></dl>

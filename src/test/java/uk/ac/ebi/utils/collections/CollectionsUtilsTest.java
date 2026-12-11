@@ -11,7 +11,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * TODO: comment me!
+ * Tests for {@link CollectionsUtils}.
  *
  * @author Marco Brandizi
  * <dl><dt>Date:</dt><dd>16 Apr 2024</dd></dl>

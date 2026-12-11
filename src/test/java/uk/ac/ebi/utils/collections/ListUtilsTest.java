@@ -55,6 +55,7 @@ public class ListUtilsTest
 			.as ( "Result row" )
 			.isNotNull ()
 			.hasSize ( 2 );
+			
 		verifyGetRow ( headers, row, rowMap );
 	}
 	

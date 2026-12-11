@@ -20,7 +20,10 @@ public class Unix4jUtilsTest
 	protected static String getReplacement ( String s, String regex, String repl ) throws IOException
 	{
 		StringReader testReader = new StringReader ( s );
-		ReaderInputStream ins = new ReaderInputStream ( testReader, "UTF-8" );
+		ReaderInputStream ins = ReaderInputStream.builder()
+			.setCharset ( "UTF-8" )
+			.setReader ( testReader )
+			.get ();
 		InputStream wrappedIns = Unix4jUtils.sedFilter ( ins, regex, repl );
 		String outStr = IOUtils.toString ( wrappedIns, "UTF-8" );
 		return outStr;
@@ -29,7 +32,10 @@ public class Unix4jUtilsTest
 	protected static String runSedScript ( String s, String sedScript ) throws IOException
 	{
 		StringReader testReader = new StringReader ( s );
-		ReaderInputStream ins = new ReaderInputStream ( testReader, "UTF-8" );
+		ReaderInputStream ins = ReaderInputStream.builder()
+			.setCharset ( "UTF-8" )
+			.setReader ( testReader )
+			.get ();
 		InputStream wrappedIns = Unix4jUtils.sedFilter ( ins, sedScript );
 		String outStr = IOUtils.toString ( wrappedIns, "UTF-8" );
 		return outStr;

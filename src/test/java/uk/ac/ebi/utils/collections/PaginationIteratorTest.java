@@ -149,8 +149,7 @@ public class PaginationIteratorTest
 		{
 			assertThat ( itr.next () )
 				.as ( "offsetBasedElementsIterator() value #%d", i )
-				.isEqualTo ( elemProvider.apply ( i ) );
-			i++;
+				.isEqualTo ( elemProvider.apply ( i++ ) );
 		}
 			
 		assertThat ( i )
