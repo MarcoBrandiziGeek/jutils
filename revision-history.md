@@ -3,6 +3,7 @@
 *This file was last revised on 2026-12-14*. **Please keep this note updated**.
 
 ## 17.0.1-SNAPSHOT
+* Support for the [Spotless Maven plug-in](https://github.com/diffplug/spotless/tree/main/plugin-maven) added to clean Java imports. #04d5d2e3
 
 
 ## 17.0
