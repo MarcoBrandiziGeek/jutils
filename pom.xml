@@ -383,6 +383,24 @@
           <outputDirectory>${project.basedir}/docs</outputDirectory>
 				</configuration>
 			</plugin>
+
+			<plugin>
+				<!-- 
+					This is invoked manually or during releasing, to clean imports, 
+					via: mvn spotless:apply
+				-->
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>3.12.0</version>
+				<configuration>
+						<java>
+								<shortenFullyQualifiedTypes/>
+								<expandWildcardImports/>
+								<removeUnusedImports/>
+								<importOrder/>
+						</java>
+				</configuration>
+			</plugin>					
 		  		
     </plugins>
 	

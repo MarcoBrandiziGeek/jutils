@@ -1,8 +1,11 @@
 # Revision History
 
-*This file was last revised on 2026-12-04*. **Please keep this note updated**.
+*This file was last revised on 2026-12-14*. **Please keep this note updated**.
 
-## 17.0-SNAPSHOT
+## 17.0.1-SNAPSHOT
+
+
+## 17.0
 * **Tests migrated from JUnit 4 to JUnit 6 (Jupiter) and AssertJ (breaking changes)**:
   * JUnit is no longer a compile dependency, it's now optional (`junit-jupiter-api`, `junit-platform-launcher`), 
     declare it in your project if you use the JUnit utilities below.
